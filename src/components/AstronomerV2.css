@@ -1,0 +1,244 @@
+.theo-v2 {
+  container-type: inline-size;
+  max-inline-size: 120rem;
+  margin-inline: auto;
+}
+
+.theo-scene {
+  --theo-unit: min(calc(100cqw / 390), 0.078125rem);
+  position: relative;
+  overflow: clip;
+  background: #000;
+  color: #fff;
+  scroll-margin-block-start: 3.5rem;
+}
+
+.theo-stage {
+  padding-block: calc(80 * var(--theo-unit));
+}
+
+.theo-title,
+.theo-name {
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.theo-title {
+  margin-inline: auto;
+  max-inline-size: calc(358 * var(--theo-unit));
+  margin-block-end: calc(60 * var(--theo-unit));
+  font-size: calc(40 * var(--theo-unit));
+  text-align: center;
+}
+
+.theo-composition {
+  position: relative;
+  padding-block-start: calc(31.59 * var(--theo-unit));
+}
+
+.theo-portrait {
+  position: relative;
+  inline-size: calc(310 * var(--theo-unit));
+  aspect-ratio: 310 / 600;
+  margin-inline: auto;
+}
+
+.theo-crop {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.theo-crop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 20%);
+}
+
+.theo-image {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: calc(310 * var(--theo-unit));
+  block-size: calc(600 * var(--theo-unit));
+  transform-origin: top left;
+}
+
+.theo-image img {
+  position: relative;
+  display: block;
+  max-inline-size: none;
+  inline-size: 145.1613%;
+  block-size: 100%;
+  inset-inline-start: -11.1229%;
+}
+
+.theo-name {
+  font-size: calc(60 * var(--theo-unit));
+  letter-spacing: -0.03em;
+}
+
+.theo-name span {
+  position: absolute;
+}
+
+.theo-name span:first-child {
+  inset-block-start: calc(-2.05 * var(--theo-unit));
+  inset-inline-start: calc(50% - 179 * var(--theo-unit));
+}
+
+.theo-name span:last-child {
+  inset-block-start: calc(477.36 * var(--theo-unit));
+  inset-inline-end: calc(50% - 179 * var(--theo-unit));
+}
+
+.theo-quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  inline-size: calc(260 * var(--theo-unit));
+  min-block-size: calc(246 * var(--theo-unit));
+  margin: calc(-43.59 * var(--theo-unit)) auto 0;
+  padding: calc(20 * var(--theo-unit));
+  background: #fff;
+  color: #000;
+  font-size: calc(16 * var(--theo-unit));
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.theo-quote img {
+  inline-size: calc(21 * var(--theo-unit));
+  block-size: calc(20 * var(--theo-unit));
+}
+
+.theo-stars {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 100%;
+  block-size: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+@media (min-width: 42rem) {
+  .theo-scene {
+    --theo-unit: min(calc(100cqw / 768), 0.0703125rem);
+  }
+
+  .theo-title {
+    max-inline-size: calc(676 * var(--theo-unit));
+    font-size: calc(60 * var(--theo-unit));
+  }
+
+  .theo-title span {
+    display: block;
+    margin-block-end: calc(10 * var(--theo-unit));
+  }
+
+  .theo-composition {
+    padding-block-start: 0;
+  }
+
+  .theo-portrait {
+    inline-size: calc(520 * var(--theo-unit));
+    aspect-ratio: 520 / 884;
+  }
+
+  .theo-image {
+    inline-size: calc(520 * var(--theo-unit));
+    block-size: calc(884 * var(--theo-unit));
+  }
+
+  .theo-image img {
+    inline-size: 127.2703%;
+    inset-inline-start: -9.0193%;
+  }
+
+  .theo-name {
+    font-size: calc(120 * var(--theo-unit));
+  }
+
+  .theo-name span:first-child {
+    inset-block-start: calc(34 * var(--theo-unit));
+    inset-inline-start: calc(50% - 368 * var(--theo-unit));
+  }
+
+  .theo-name span:last-child {
+    inset-block-start: calc(647 * var(--theo-unit));
+    inset-inline-end: calc(50% - 368 * var(--theo-unit));
+  }
+
+  .theo-quote {
+    inline-size: calc(280 * var(--theo-unit));
+    min-block-size: calc(310 * var(--theo-unit));
+    margin-block-start: calc(-90 * var(--theo-unit));
+    padding: calc(24 * var(--theo-unit));
+    padding-inline-end: calc(15 * var(--theo-unit));
+    font-size: calc(18 * var(--theo-unit));
+    text-wrap: balance;
+  }
+
+  .theo-quote img {
+    inline-size: calc(25 * var(--theo-unit));
+    block-size: calc(24 * var(--theo-unit));
+  }
+}
+
+@media (min-width: 75rem) {
+  .theo-scene {
+    --theo-unit: calc(100cqw / 1920);
+    scroll-margin-block-start: 7.5rem;
+  }
+
+  .theo-stage {
+    padding-block: calc(160 * var(--theo-unit)) calc(246 * var(--theo-unit));
+  }
+
+  .theo-title {
+    max-inline-size: calc(1040 * var(--theo-unit));
+    margin-block-end: calc(140 * var(--theo-unit));
+    font-size: calc(90 * var(--theo-unit));
+  }
+
+  .theo-portrait {
+    inset-inline-start: calc(2 * var(--theo-unit));
+    inline-size: calc(900 * var(--theo-unit));
+    aspect-ratio: 900 / 1201;
+  }
+
+  .theo-image {
+    inline-size: calc(900 * var(--theo-unit));
+    block-size: calc(1201 * var(--theo-unit));
+  }
+
+  .theo-image img {
+    inline-size: 100%;
+    inset-inline-start: 0;
+  }
+
+  .theo-name {
+    font-size: calc(300 * var(--theo-unit));
+  }
+
+  .theo-name span:first-child {
+    inset-block-start: calc(111 * var(--theo-unit));
+    inset-inline-start: calc(40 * var(--theo-unit));
+  }
+
+  .theo-name span:last-child {
+    inset-block-start: calc(748 * var(--theo-unit));
+    inset-inline-end: calc(40 * var(--theo-unit));
+  }
+
+  .theo-quote {
+    inline-size: calc(336 * var(--theo-unit));
+    min-block-size: calc(347 * var(--theo-unit));
+    margin-block-start: calc(-124 * var(--theo-unit));
+    padding-inline-end: calc(20 * var(--theo-unit));
+  }
+}

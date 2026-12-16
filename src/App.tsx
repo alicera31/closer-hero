@@ -1,0 +1,247 @@
+import { lazy, Suspense } from 'react'
+import PublishedHero from './PublishedHero'
+import { Hero } from './pages/Hero'
+import { VectorIntroV3Hero } from './pages/VectorIntroV3Hero'
+import { orbitMotionV7 } from './lib/orbitMotionV7'
+import { orbitMotionV8 } from './lib/orbitMotionV8'
+import { orbitMotionV9 } from './lib/orbitMotionV9'
+
+const Home = lazy(() => import('./pages/Home'))
+const OrbitIntegratedPreview = lazy(
+  () => import('./pages/OrbitIntegratedPreview'),
+)
+const SaturnPreview = lazy(() => import('./pages/SaturnPreview'))
+const PerspectivePreview = lazy(() => import('./pages/PerspectivePreview'))
+const AstronomerPreviewV2 = lazy(() => import('./pages/AstronomerPreviewV2'))
+
+const AstronomerPreview = lazy(async () => {
+  const { Astronomer } = await import('./components/Astronomer')
+  return { default: Astronomer }
+})
+
+const OrbitPreview = lazy(async () => {
+  const { OrbitGallery } = await import('./components/OrbitGallery')
+  return { default: OrbitGallery }
+})
+
+const OrbitMotion = lazy(async () => {
+  const { OrbitMotionPreview } = await import('./components/OrbitMotionPreview')
+  return { default: OrbitMotionPreview }
+})
+
+const OrbitMotionFull = lazy(async () => {
+  const { OrbitMotionV3 } = await import('./components/OrbitMotionV3')
+  return { default: OrbitMotionV3 }
+})
+
+const OrbitMotionSequential = lazy(async () => {
+  const { OrbitMotionV4 } = await import('./components/OrbitMotionV4')
+  return { default: OrbitMotionV4 }
+})
+
+const OrbitMotionDelayedCopy = lazy(async () => {
+  const { OrbitMotionV5 } = await import('./components/OrbitMotionV5')
+  return { default: OrbitMotionV5 }
+})
+
+const OrbitMotionSpatial = lazy(async () => {
+  const { OrbitMotionV6 } = await import('./components/OrbitMotionV6')
+  return { default: OrbitMotionV6 }
+})
+
+export default function App() {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const pathname = window.location.pathname.replace(/\/$/, '')
+  const path =
+    pathname === base || pathname.startsWith(`${base}/`)
+      ? pathname.slice(base.length)
+      : pathname
+  if (path === '') {
+    return (
+      <Suspense>
+        <Home />
+      </Suspense>
+    )
+  }
+
+  if (
+    path === '/preview/orbit-integrated' ||
+    path === '/preview/orbit-integrated-v2' ||
+    path === '/preview/orbit-integrated-v3'
+  ) {
+    return (
+      <Suspense>
+        <OrbitIntegratedPreview
+          desktopHandoff={path !== '/preview/orbit-integrated'}
+          framedEnding={path === '/preview/orbit-integrated-v3'}
+        />
+      </Suspense>
+    )
+  }
+
+  if (
+    path === '/preview/saturn-v1' ||
+    path === '/preview/saturn-v2' ||
+    path === '/preview/saturn-v3' ||
+    path === '/preview/saturn-v4'
+  ) {
+    return (
+      <Suspense>
+        <SaturnPreview
+          refined={path !== '/preview/saturn-v1'}
+          orderedSkies={
+            path === '/preview/saturn-v3' || path === '/preview/saturn-v4'
+          }
+          showTheoStars={path !== '/preview/saturn-v4'}
+        />
+      </Suspense>
+    )
+  }
+
+  if (path === '/preview/perspective-v1') {
+    return (
+      <Suspense>
+        <PerspectivePreview />
+      </Suspense>
+    )
+  }
+  if (path === '/preview/hero-video') {
+    return <Hero videoPreview />
+  }
+
+  if (path === '/preview/hero-video-v2') {
+    return <Hero videoPreview videoV2 />
+  }
+
+  if (path === '/preview/hero-intro-v2') {
+    return <Hero videoPreview videoV2 vectorIntro />
+  }
+
+  if (path === '/preview/hero-intro-v3') {
+    return <Hero videoPreview videoV2 vectorIntroV3 />
+  }
+
+  if (path === '/preview/hero-intro-fast-v2') {
+    return <PublishedHero />
+  }
+
+  if (path === '/preview/hero-intro-fast-v1') {
+    return <VectorIntroV3Hero videoV2 responsive introSpeed={2} />
+  }
+
+  if (path === '/preview/hero-responsive-v1') {
+    return <VectorIntroV3Hero videoV2 responsive />
+  }
+
+  if (path === '/preview/orbit-motion-v9') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionSpatial firstPhotoScrollEntrance={orbitMotionV9} />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v8') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionSpatial firstPhotoScrollEntrance={orbitMotionV8} />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v7') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionSpatial firstPhotoEntrance={orbitMotionV7} />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v6') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionSpatial />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v5') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionDelayedCopy />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v4') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionSequential />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion-v3') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotionFull />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit-motion') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitMotion />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/orbit') {
+    return (
+      <main>
+        <Suspense>
+          <OrbitPreview />
+        </Suspense>
+      </main>
+    )
+  }
+
+  if (path === '/preview/astronomer-v2' || path === '/preview/astronomer-v3') {
+    return (
+      <Suspense>
+        <AstronomerPreviewV2
+          desktopParallax={path === '/preview/astronomer-v3'}
+        />
+      </Suspense>
+    )
+  }
+
+  if (path === '/preview/astronomer') {
+    return (
+      <main>
+        <Suspense>
+          <AstronomerPreview />
+        </Suspense>
+      </main>
+    )
+  }
+
+  return <Hero />
+}

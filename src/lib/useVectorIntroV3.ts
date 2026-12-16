@@ -5,7 +5,45 @@ import { vectorIntroTimingV3 as t } from './vectorIntroTimingV3'
 
 gsap.registerPlugin(SplitText)
 
-export function useVectorIntroV3() {
+const appear = t.pen + t.holdA
+const open = appear + t.wordAppear + t.holdB + t.holdMark
+const slide = open + t.openC + t.holdD
+const rotate = slide + t.slide
+const approvedGesture = {
+  appear,
+  open,
+  slide,
+  rotate,
+  flight: rotate + t.rotate + t.holdC,
+  penDuration: t.pen,
+  revealDuration: t.wordAppear,
+  openDuration: t.openC,
+  slideDuration: t.slide,
+  rotateDuration: t.rotate,
+}
+
+// Координаты внутренней шкалы GSAP, до применения timeScale.
+// Следующая фаза набирает скорость на хвосте предыдущей.
+const continuousGesture = {
+  appear: 1.24,
+  open: 2.62,
+  slide: 4.0,
+  rotate: 5.58,
+  flight: approvedGesture.flight,
+  penDuration: 1.6,
+  revealDuration: 1.82,
+  openDuration: 1.9,
+  slideDuration: 2.12,
+  rotateDuration: 2.39,
+}
+
+// Равномерный штрих с плавным торможением на последней пятой дуги по времени.
+function penEase(progress: number) {
+  const tail = Math.max(0, progress - 0.8)
+  return (progress - 2.5 * tail * tail) / 0.9
+}
+
+export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
   const ref = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -77,13 +115,10 @@ export function useVectorIntroV3() {
         })
         timeline = tl
         const lastPair = t.secondPairInterval + t.thirdPairInterval
-        const appear = t.pen + t.holdA
-        const open = appear + t.wordAppear + t.holdB + t.holdMark
-        const slide = open + t.openC + t.holdD
-        const rotate = slide + t.slide
-        const flight = rotate + t.rotate + t.holdC
+        const schedule = continuous ? continuousGesture : approvedGesture
+        const { appear, open, slide, rotate, flight } = schedule
         const landing = flight + t.flightDuration
-        const menu = landing + t.pauseAfterLanding
+        const menu = (landing + t.pauseAfterLanding) / introSpeed
         const lines = menu + lastPair + t.pairDuration + t.pauseBeforeLines
         const button =
           lines +
@@ -93,13 +128,19 @@ export function useVectorIntroV3() {
           void video.play().catch(() => {})
         }
 
-        tl.set(word, {
+        const intro = gsap.timeline(
+          continuous ? { defaults: { ease: 'sine.inOut' } } : {},
+        )
+        tl.add(intro, 0)
+        intro.timeScale(introSpeed)
+        intro.set(word, {
           attr: {
             transform: `translate(${-wordBounds.x - wordBounds.width / 2} ${-wordBounds.y - wordBounds.height / 2})`,
           },
         })
-        tl.set(mask, { attr: { y: wordBounds.height / 2 } })
-        tl.set(mark, { autoAlpha: 0 })
+        intro.set(mask, { attr: { y: wordBounds.height / 2 } })
+        intro
+          .set(mark, { autoAlpha: 0 })
           .set('.hero-media', { clipPath: 'inset(100% 0 0 0)' })
           .set([...left, ...right, get('.menu-toggle'), get('.evening-link')], {
             opacity: 0,
@@ -107,7 +148,11 @@ export function useVectorIntroV3() {
           .set(split!.lines, { yPercent: 105 })
           .to(
             '.intro3-pen',
-            { attr: { 'stroke-dashoffset': 0 }, duration: t.pen, ease: 'none' },
+            {
+              attr: { 'stroke-dashoffset': 0 },
+              duration: schedule.penDuration,
+              ease: continuous ? penEase : 'none',
+            },
             0,
           )
           .to(
@@ -117,16 +162,20 @@ export function useVectorIntroV3() {
                 y: -wordBounds.height / 2 - 1,
                 height: wordBounds.height + 2,
               },
-              duration: t.wordAppear,
+              duration: schedule.revealDuration,
             },
             appear,
           )
-          .to(gap, { attr: { points: openGap }, duration: t.openC }, open)
+          .to(
+            gap,
+            { attr: { points: openGap }, duration: schedule.openDuration },
+            open,
+          )
           .to(
             '.intro3-slide',
             {
               attr: { transform: `translate(${t.wordSlide} 0)` },
-              duration: t.slide,
+              duration: schedule.slideDuration,
               startAt: { attr: { transform: 'translate(0 0)' } },
             },
             slide,
@@ -136,7 +185,7 @@ export function useVectorIntroV3() {
             { attr: { transform: 'rotate(0 165.603 161.002)' } },
             {
               attr: { transform: 'rotate(-45 165.603 161.002)' },
-              duration: t.rotate,
+              duration: schedule.rotateDuration,
             },
             rotate,
           )
@@ -169,6 +218,11 @@ export function useVectorIntroV3() {
           .to(mark, { autoAlpha: 1, duration: 0.12 }, landing - 0.12)
           .set(art, { visibility: 'hidden' }, landing)
 
+        if (continuous) {
+          // Короткое растворение движущегося контура в постоянном знаке шапки.
+          intro.to(art, { opacity: 0, duration: 0.12 }, landing - 0.12)
+        }
+
         const pairStarts = [0, t.secondPairInterval, lastPair]
         left.forEach((link, i) => {
           tl.to(
@@ -194,7 +248,8 @@ export function useVectorIntroV3() {
             { y: 0, opacity: 1, duration: t.buttonDuration },
             button,
           )
-        if (time >= flight + t.videoDelay && video.paused) playVideo()
+        if (time * introSpeed >= flight + t.videoDelay && video.paused)
+          playVideo()
         hero.dataset.intro = 'playing'
         tl.play(time)
       }, hero)
@@ -241,6 +296,6 @@ export function useVectorIntroV3() {
       window.removeEventListener('keydown', replay)
       clear()
     }
-  }, [])
+  }, [introSpeed, continuous])
   return ref
 }

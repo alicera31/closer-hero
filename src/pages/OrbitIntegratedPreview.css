@@ -1,0 +1,40 @@
+.orbit-integrated {
+  background: #fff;
+}
+
+.orbit-jupiter-transition {
+  position: relative;
+  block-size: 32dvh;
+  overflow: clip;
+}
+
+.orbit-jupiter-transition::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 100dvh;
+  /* Continue the lower edge of the Jupiter sky across the section boundary. */
+  background: url('../assets/saturn/jupiter-sky.webp') center / cover;
+  transform: scaleY(-1);
+}
+
+.orbit-jupiter-transition::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, #fff);
+}
+
+@media (min-width: 68rem) {
+  [data-orbit-desktop-handoff] .orbit-jupiter-transition {
+    display: none;
+  }
+
+  [data-orbit-white-background] .hero-header {
+    color: #000;
+  }
+
+  [data-orbit-white-background] .hero-header .brand-mark {
+    filter: brightness(0);
+  }
+}

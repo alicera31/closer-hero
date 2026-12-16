@@ -1,0 +1,229 @@
+.saturn-gallery {
+  container-type: inline-size;
+  color: #fff;
+  background: #000;
+}
+
+.saturn-stage {
+  --saturn-scene-height: 100dvh;
+  --saturn-card-width: min(66.6667cqw, 16.25rem, 49svh);
+  --saturn-unit: calc(var(--saturn-card-width) / 260);
+  --saturn-card-height: calc(395.46 * var(--saturn-unit));
+  --saturn-card-padding: calc(30 * var(--saturn-unit));
+  --saturn-card-gap: calc(30 * var(--saturn-unit));
+  --saturn-picture-width: calc(255 * var(--saturn-unit));
+  --saturn-picture-height: calc(221 * var(--saturn-unit));
+  position: relative;
+  display: grid;
+  inline-size: 100%;
+  overflow: clip;
+  background: #000;
+}
+
+.saturn-skies,
+.saturn-track {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-auto-rows: var(--saturn-scene-height);
+  min-inline-size: 0;
+}
+
+.saturn-sky,
+.saturn-card-picture {
+  display: block;
+  overflow: hidden;
+}
+
+.saturn-sky img,
+.saturn-card-picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.saturn-track {
+  position: relative;
+  list-style: none;
+}
+
+.saturn-slide {
+  display: grid;
+  place-items: center;
+}
+
+.saturn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--saturn-card-gap);
+  inline-size: var(--saturn-card-width);
+  block-size: var(--saturn-card-height);
+  padding-block: var(--saturn-card-padding);
+  background: #000;
+  text-align: center;
+}
+
+.saturn-card h3 {
+  font-size: calc(28 * var(--saturn-unit));
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.saturn-card-picture {
+  flex: none;
+  align-self: flex-start;
+  inline-size: var(--saturn-picture-width);
+  block-size: var(--saturn-picture-height);
+}
+
+.saturn-card-details {
+  display: grid;
+  gap: calc(10 * var(--saturn-unit));
+  padding-inline: calc(16 * var(--saturn-unit));
+  font-size: calc(14 * var(--saturn-unit));
+  font-weight: 500;
+  line-height: 0.7;
+  letter-spacing: -0.02em;
+}
+
+.saturn-card-details time {
+  color: rgb(255 255 255 / 50%);
+}
+
+.saturn-handoff,
+.saturn-star-bridge {
+  display: none;
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-stage {
+  block-size: var(--saturn-scene-height);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-skies {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-auto-rows: auto;
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-sky {
+  grid-area: 1 / 1;
+  min-block-size: 0;
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-sky:not(:first-child) {
+  opacity: 0;
+}
+
+/* Все фоны остаются в порядке DOM при любых transform и opacity. */
+.saturn-gallery[data-saturn-motion] [data-ordered-skies],
+.saturn-gallery[data-saturn-motion] [data-ordered-skies] .saturn-sky {
+  isolation: isolate;
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-track {
+  display: flex;
+  gap: calc((100cqw - var(--saturn-card-width)) / 2);
+  padding-inline-start: calc((100cqw - var(--saturn-card-width)) / 2);
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-slide {
+  flex: 0 0 var(--saturn-card-width);
+}
+
+.saturn-gallery[data-saturn-motion] .saturn-handoff {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #000;
+  pointer-events: none;
+}
+
+.saturn-handoff::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/theo/stars-transition.png') center / cover;
+  mask-image: linear-gradient(transparent, #000 25%, #000 73%, transparent);
+}
+
+@media (width < 42rem) {
+  .saturn-preview-refined .saturn-gallery[data-saturn-motion] .saturn-track {
+    gap: calc((100cqw - var(--saturn-card-width)) * 1.25);
+  }
+}
+
+@media (min-width: 42rem) {
+  .saturn-stage {
+    --saturn-card-width: min(58.0729cqw, 27.875rem, 58svh);
+    --saturn-unit: calc(var(--saturn-card-width) / 446);
+    --saturn-card-height: calc(547 * var(--saturn-unit));
+    --saturn-card-padding: calc(40 * var(--saturn-unit));
+    --saturn-card-gap: calc(20 * var(--saturn-unit));
+    --saturn-picture-width: 100%;
+    --saturn-picture-height: calc(330 * var(--saturn-unit));
+  }
+
+  .saturn-card h3 {
+    font-size: calc(40 * var(--saturn-unit));
+    letter-spacing: -0.03em;
+  }
+
+  .saturn-card-details {
+    gap: calc(16 * var(--saturn-unit));
+    padding-inline: 0;
+    font-size: calc(18 * var(--saturn-unit));
+    letter-spacing: -0.05em;
+  }
+
+  .saturn-slide:nth-child(2) .saturn-card-details p {
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+}
+
+@media (min-width: 75rem) {
+  .saturn-stage {
+    --saturn-card-width: min(26.041667cqw, 31.25rem, 65svh);
+    --saturn-unit: calc(var(--saturn-card-width) / 500);
+    --saturn-card-height: calc(600 * var(--saturn-unit));
+    --saturn-picture-height: calc(402 * var(--saturn-unit));
+  }
+
+  .saturn-slide:nth-child(2) {
+    --saturn-picture-height: calc(398 * var(--saturn-unit));
+  }
+
+  .saturn-slide:nth-child(2) .saturn-card-details time {
+    color: rgb(255 255 255 / 60%);
+  }
+
+  .saturn-slide:nth-child(2) .saturn-card-details p {
+    letter-spacing: inherit;
+    line-height: 0.7;
+  }
+
+  .saturn-preview-refined .saturn-sky:first-child img {
+    object-position: center top;
+  }
+
+  .saturn-preview-refined .saturn-gallery[data-saturn-motion] .saturn-handoff {
+    display: none;
+  }
+}
+
+@media (min-width: 75rem) and (prefers-reduced-motion: no-preference) {
+  .saturn-star-bridge {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    display: block;
+    background: rgb(0 0 0 / 28%) url('../assets/theo/stars-transition.png')
+      center / cover no-repeat;
+    mask-image: linear-gradient(transparent, #000 8%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}

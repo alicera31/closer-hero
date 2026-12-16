@@ -1,0 +1,33 @@
+.orbit-v5[data-orbit-v5-active] {
+  padding-block: 40dvh var(--orbit-v5-tail, 100dvh);
+}
+
+.orbit-v5[data-orbit-v5-active] .orbit-gallery {
+  min-height: 100dvh;
+}
+
+.orbit-v5[data-orbit-v5-active] .orbit-gallery-photo {
+  top: 50%;
+  left: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-v5[data-orbit-v5-active] {
+    padding-block: 0;
+  }
+
+  .orbit-v5 .orbit-gallery-photo {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-v5 .orbit-gallery {
+    transform: none !important;
+  }
+
+  .orbit-v5 .orbit-gallery-copy > * {
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,25 @@
+.orbit-v3[data-orbit-v3-active] {
+  padding-block: 40dvh 80dvh;
+}
+
+.orbit-v3[data-orbit-v3-active] .orbit-gallery {
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+
+.orbit-v3[data-orbit-v3-active] .orbit-gallery-photo {
+  top: 50%;
+  left: 50%;
+  width: calc(var(--desktop-w) * var(--orbit-v3-photo-scale, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-v3[data-orbit-v3-active] {
+    padding-block: 0;
+  }
+
+  .orbit-v3 .orbit-gallery-photo {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

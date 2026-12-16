@@ -1,0 +1,24 @@
+.orbit-v6[data-orbit-v6-active] {
+  padding-block: var(--orbit-v6-lead, 100dvh) var(--orbit-v6-tail, 100dvh);
+  overflow: clip;
+}
+
+.orbit-v6[data-orbit-v6-active] .orbit-gallery {
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.orbit-v6[data-orbit-v6-active] .orbit-gallery-photo {
+  top: 50%;
+  left: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-v6[data-orbit-v6-active] {
+    padding-block: 0;
+  }
+
+  .orbit-v6 :is(.orbit-gallery, .orbit-gallery-photo) {
+    transform: none !important;
+  }
+}

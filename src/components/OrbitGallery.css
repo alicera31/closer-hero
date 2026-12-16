@@ -1,0 +1,111 @@
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('../assets/fonts/CabinetGrotesk-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+.orbit-gallery {
+  position: relative;
+  max-width: 1920px;
+  margin-inline: auto;
+  height: clamp(690px, 216.410256vw, 940px);
+  overflow: clip;
+}
+
+.orbit-gallery-copy {
+  position: absolute;
+  z-index: 1;
+  inset: 44.54976% auto auto 50%;
+  translate: -50% -50%;
+  width: min(248px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+  text-align: center;
+  letter-spacing: var(--tracking-closer);
+}
+
+.orbit-gallery-copy h1 {
+  font-size: clamp(34px, 10.25641vw, 40px);
+  line-height: 0.9;
+  font-weight: 400;
+}
+
+.orbit-gallery-copy p {
+  color: #24282d;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 500;
+}
+
+.orbit-gallery-photo {
+  position: absolute;
+  left: var(--mobile-x);
+  top: var(--mobile-y);
+  width: var(--mobile-w);
+  aspect-ratio: var(--mobile-ratio);
+  object-fit: cover;
+}
+
+@media (min-width: 38rem) {
+  .orbit-gallery {
+    height: clamp(810px, 133.333333vw, 1140px);
+  }
+
+  .orbit-gallery-copy {
+    inset-block-start: 50%;
+    width: 328px;
+  }
+
+  .orbit-gallery-copy h1 {
+    font-size: clamp(48px, 7.8125vw, 60px);
+  }
+
+  .orbit-gallery-copy p {
+    font-size: 18px;
+    line-height: 23px;
+  }
+
+  .orbit-gallery-photo {
+    left: var(--tablet-x);
+    top: var(--tablet-y);
+    width: var(--tablet-w);
+    aspect-ratio: var(--tablet-ratio);
+  }
+}
+
+@media (min-width: 68rem) {
+  .orbit-gallery {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .orbit-gallery-copy {
+    inset-inline-start: 50.02604%;
+    width: min(595px, 42%);
+    gap: 20px;
+  }
+
+  .orbit-gallery-copy h1 {
+    font-size: clamp(52px, 4.6875vw, 90px);
+  }
+
+  .orbit-gallery-photo {
+    left: var(--desktop-x);
+    top: var(--desktop-y);
+    width: var(--desktop-w);
+    aspect-ratio: var(--desktop-ratio);
+  }
+}
+
+.orbit-gallery[data-orbit-animated] {
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+
+.orbit-gallery[data-orbit-animated] .orbit-gallery-photo {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}

@@ -1,5 +1,17 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('./assets/fonts/CabinetGrotesk-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('./assets/fonts/CabinetGrotesk-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: swap;
+}
 @theme {
   --font-sans: 'Cabinet Grotesk', sans-serif;
   --tracking-closer: -0.01em;
@@ -190,6 +202,63 @@ body {
   translate: -50% -50%;
   isolation: isolate;
 }
+.intro-frame,
+.intro-vector,
+.intro-circle {
+  position: absolute;
+  mix-blend-mode: plus-lighter;
+}
+.intro-frame {
+  inset: 0;
+  overflow: hidden;
+}
+.intro-sheet {
+  width: 1100%;
+  height: 600%;
+  max-width: none;
+}
+.intro-vector,
+.intro-circle {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  max-width: none;
+}
+/* The final GIF ink covers 143 of the 160 pixels in the registered tile. */
+.intro-vector {
+  width: 104.15%;
+}
+.intro-circle {
+  height: 89.375%;
+  width: auto;
+  mask-image: conic-gradient(
+    from calc(45deg - var(--gap, 0deg)),
+    transparent 0 calc(var(--gap, 0deg) + var(--gap, 0deg)),
+    black 0
+  );
+}
+/* Vector intro (route /preview/hero-intro-v2): one SVG carries the whole
+   sequence — pen stroke → ring → author wordmark. No raster, no second mark. */
+.intro-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 336 / 326;
+  overflow: visible;
+  color: white;
+  mix-blend-mode: plus-lighter;
+}
+.intro-svg .intro-ring {
+  fill: none;
+}
+
+/* Author intro v3 (route /preview/hero-intro-v3): a single SVG in the lift.svg
+   lock-up frame (416×357). The ring opens and the wordmark swings out through
+   the opening; nothing but continuous transforms is animated. */
 .intro3-svg {
   position: absolute;
   left: 50%;
@@ -222,6 +291,9 @@ body {
   display: none;
 }
 
+.hero[data-intro='done'] .intro-svg {
+  display: none;
+}
 
 /* After the preloader the constant header logo is the only mark on screen.
    State 'done' guarantees it is visible even if any inline style lingers. */
