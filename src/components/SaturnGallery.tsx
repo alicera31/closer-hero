@@ -77,16 +77,19 @@ function GalleryImage({
 export function SaturnGallery({
   refined = false,
   orderedSkies = false,
+  desktopOverlap = false,
 }: {
   refined?: boolean
   orderedSkies?: boolean
+  desktopOverlap?: boolean
 }) {
-  const gallery = useSaturnScroll(refined)
+  const gallery = useSaturnScroll(refined, desktopOverlap)
 
   return (
     <section
       ref={gallery}
       className="saturn-gallery"
+      data-saturn-desktop-overlap={desktopOverlap || undefined}
       id="experience"
       aria-labelledby="saturn-heading"
     >

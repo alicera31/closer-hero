@@ -1,5 +1,5 @@
-import OrbitIntegratedPreview from './OrbitIntegratedPreview'
+import InsideObservatoryPreview from './InsideObservatoryPreview'
 
 export default function Home() {
-  return <OrbitIntegratedPreview desktopHandoff framedEnding />
+  return <InsideObservatoryPreview holdOpening extendOrbitExit responsive />
 }

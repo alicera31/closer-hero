@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { OrbitMotionV6 } from '../components/OrbitMotionV6'
 import { orbitMotionV9 } from '../lib/orbitMotionV9'
 import SaturnPreview from './SaturnPreview'
@@ -25,21 +25,39 @@ const framedHandoff = {
 export default function OrbitIntegratedPreview({
   desktopHandoff = false,
   framedEnding = false,
+  perspectiveV3 = false,
+  hero,
+  orbitScene,
+  sharpHandoff = false,
+  desktopSaturnOverlap = false,
 }: {
   desktopHandoff?: boolean
   framedEnding?: boolean
+  perspectiveV3?: boolean
+  hero?: ReactNode
+  orbitScene?: ReactNode
+  sharpHandoff?: boolean
+  desktopSaturnOverlap?: boolean
 }) {
   const preview = useRef<HTMLDivElement>(null)
   const orbit = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    if (!desktopHandoff) return
+    if (!desktopHandoff && !orbitScene) return
 
     const page = preview.current!
+    const whiteScene = orbitScene
+      ? orbit.current!.querySelector('.orbit-responsive')!
+      : orbit.current!
+    const brandMark = sharpHandoff
+      ? page.querySelector('.hero-header .brand-mark')
+      : null
     const updateHeader = () => {
+      const mark = brandMark?.getBoundingClientRect()
+      const switchAt = mark ? mark.top + mark.height / 2 : 0
       page.toggleAttribute(
         'data-orbit-white-background',
-        orbit.current!.getBoundingClientRect().top <= 0,
+        whiteScene.getBoundingClientRect().top <= switchAt,
       )
     }
 
@@ -50,24 +68,39 @@ export default function OrbitIntegratedPreview({
       window.removeEventListener('scroll', updateHeader)
       window.removeEventListener('resize', updateHeader)
     }
-  }, [desktopHandoff])
+  }, [desktopHandoff, orbitScene, sharpHandoff])
 
   return (
-    <div ref={preview} data-orbit-desktop-handoff={desktopHandoff || undefined}>
-      <SaturnPreview refined orderedSkies showTheoStars={false} />
+    <div
+      ref={preview}
+      data-orbit-desktop-handoff={(desktopHandoff && !orbitScene) || undefined}
+      data-orbit-responsive-preview={orbitScene ? '' : undefined}
+      data-perspective-version={perspectiveV3 ? 'v3' : undefined}
+    >
+      <SaturnPreview
+        refined
+        orderedSkies
+        showTheoStars={false}
+        hero={hero}
+        desktopOverlap={desktopSaturnOverlap}
+      />
       <div className="orbit-integrated" ref={orbit}>
-        <div className="orbit-jupiter-transition" aria-hidden="true" />
-        <OrbitMotionV6
-          firstPhotoScrollEntrance={orbitMotionV9}
-          scrollFromSection
-          viewportHandoff={
-            framedEnding
-              ? framedHandoff
-              : desktopHandoff
-                ? viewportHandoff
-                : undefined
-          }
-        />
+        {!sharpHandoff && (
+          <div className="orbit-jupiter-transition" aria-hidden="true" />
+        )}
+        {orbitScene ?? (
+          <OrbitMotionV6
+            firstPhotoScrollEntrance={orbitMotionV9}
+            scrollFromSection
+            viewportHandoff={
+              framedEnding
+                ? framedHandoff
+                : desktopHandoff
+                  ? viewportHandoff
+                  : undefined
+            }
+          />
+        )}
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function useSaturnScroll(refined: boolean) {
+export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
   const ref = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -28,6 +28,7 @@ export function useSaturnScroll(refined: boolean) {
         const skies = [...stage.querySelectorAll('.saturn-sky')]
         const firstCard = slides[0].querySelector('.saturn-card')!
         const steps = slides.length - 1
+        const overlap = conditions.desktop && desktopOverlap
 
         section.dataset.saturnMotion = ''
 
@@ -35,13 +36,21 @@ export function useSaturnScroll(refined: boolean) {
           defaults: { ease: 'sine.inOut' },
           scrollTrigger: {
             trigger: section,
-            start: conditions.desktop ? 'top 125%' : 'top 90%',
+            start: conditions.desktop && !overlap ? 'top 125%' : 'top 90%',
             end: 'top top',
             scrub: true,
           },
         })
 
-        if (conditions.desktop) {
+        if (overlap) {
+          const astronomer =
+            section.parentElement!.querySelector('.theo-stage')!
+
+          // Let both sections travel with the page, as in the Tablet entrance.
+          entrance
+            .fromTo(astronomer, { opacity: 1 }, { opacity: 0, duration: 1 }, 0)
+            .fromTo(skies[0], { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
+        } else if (conditions.desktop) {
           const preview = section.parentElement!
           const astronomer = preview.querySelector('.theo-stage')!
           const bridge = preview.querySelector('.saturn-star-bridge')
@@ -77,18 +86,19 @@ export function useSaturnScroll(refined: boolean) {
               0.75,
             )
         } else {
-          entrance
-            .fromTo(
-              '.saturn-handoff',
-              { opacity: 1 },
-              { opacity: 0, duration: 1 },
-            )
-            .fromTo(
-              firstCard,
-              { opacity: 0 },
-              { opacity: 1, duration: 0.7 },
-              0.3,
-            )
+          entrance.fromTo(
+            '.saturn-handoff',
+            { opacity: 1 },
+            { opacity: 0, duration: 1 },
+          )
+        }
+        if (!conditions.desktop || overlap) {
+          entrance.fromTo(
+            firstCard,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.7 },
+            0.3,
+          )
         }
 
         let fadeStart = 0
@@ -156,7 +166,7 @@ export function useSaturnScroll(refined: boolean) {
     )
 
     return () => media.revert()
-  }, [refined])
+  }, [refined, desktopOverlap])
 
   return ref
 }

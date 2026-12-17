@@ -7,8 +7,14 @@ import { orbitMotionV8 } from './lib/orbitMotionV8'
 import { orbitMotionV9 } from './lib/orbitMotionV9'
 
 const Home = lazy(() => import('./pages/Home'))
+const InsideObservatoryPreview = lazy(
+  () => import('./pages/InsideObservatoryPreview'),
+)
 const OrbitIntegratedPreview = lazy(
   () => import('./pages/OrbitIntegratedPreview'),
+)
+const OrbitResponsivePreview = lazy(
+  () => import('./pages/OrbitResponsivePreview'),
 )
 const SaturnPreview = lazy(() => import('./pages/SaturnPreview'))
 const PerspectivePreview = lazy(() => import('./pages/PerspectivePreview'))
@@ -56,10 +62,40 @@ export default function App() {
     pathname === base || pathname.startsWith(`${base}/`)
       ? pathname.slice(base.length)
       : pathname
-  if (path === '') {
+  if (path === '' || path === '/preview/inside-observatory-responsive-v1') {
     return (
       <Suspense>
         <Home />
+      </Suspense>
+    )
+  }
+
+  if (
+    path === '/preview/inside-observatory-v1' ||
+    path === '/preview/inside-observatory-v2' ||
+    path === '/preview/inside-observatory-v3'
+  ) {
+    return (
+      <Suspense>
+        <InsideObservatoryPreview
+          holdOpening={path !== '/preview/inside-observatory-v1'}
+          extendOrbitExit={path === '/preview/inside-observatory-v3'}
+        />
+      </Suspense>
+    )
+  }
+
+  if (
+    path === '/preview/orbit-responsive-v1' ||
+    path === '/preview/orbit-responsive-v2' ||
+    path === '/preview/orbit-responsive-v3'
+  ) {
+    return (
+      <Suspense>
+        <OrbitResponsivePreview
+          sharpHandoff={path !== '/preview/orbit-responsive-v1'}
+          desktopSaturnOverlap={path === '/preview/orbit-responsive-v3'}
+        />
       </Suspense>
     )
   }
@@ -105,6 +141,19 @@ export default function App() {
       </Suspense>
     )
   }
+
+  if (
+    path === '/preview/perspective-v2' ||
+    path === '/preview/perspective-v3'
+  ) {
+    return (
+      <Suspense>
+        <PerspectivePreview
+          version={path === '/preview/perspective-v3' ? 'v3' : 'v2'}
+        />
+      </Suspense>
+    )
+  }
   if (path === '/preview/hero-video') {
     return <Hero videoPreview />
   }
@@ -123,6 +172,18 @@ export default function App() {
 
   if (path === '/preview/hero-intro-fast-v2') {
     return <PublishedHero />
+  }
+
+  if (path === '/preview/hero-intro-fast-v3') {
+    return <PublishedHero introVariant="fast-v3" />
+  }
+
+  if (path === '/preview/hero-intro-fast-v4') {
+    return <PublishedHero introVariant="fast-v4" />
+  }
+
+  if (path === '/preview/hero-intro-fast-v5') {
+    return <PublishedHero introVariant="fast-v5" />
   }
 
   if (path === '/preview/hero-intro-fast-v1') {

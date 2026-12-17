@@ -25,6 +25,16 @@
   background: linear-gradient(to bottom, transparent, #fff);
 }
 
+[data-orbit-responsive-preview][data-orbit-white-background] .hero-header {
+  color: #000;
+}
+
+[data-orbit-responsive-preview][data-orbit-white-background]
+  .hero-header
+  .brand-mark {
+  filter: brightness(0);
+}
+
 @media (min-width: 68rem) {
   [data-orbit-desktop-handoff] .orbit-jupiter-transition {
     display: none;

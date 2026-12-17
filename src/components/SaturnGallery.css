@@ -4,6 +4,13 @@
   background: #000;
 }
 
+@media (min-width: 75rem) and (prefers-reduced-motion: no-preference) {
+  .saturn-gallery[data-saturn-desktop-overlap] {
+    /* Keep the Tablet gap (80/1024 of its viewport) without shortening Theo's scroll scene. */
+    margin-block-start: min(0px, calc(7.8125dvh - min(12.8125vw, 15.375rem)));
+  }
+}
+
 .saturn-stage {
   --saturn-scene-height: 100dvh;
   --saturn-card-width: min(66.6667cqw, 16.25rem, 49svh);

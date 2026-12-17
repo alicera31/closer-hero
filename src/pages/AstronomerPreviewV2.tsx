@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import PublishedHero from '../PublishedHero'
 import { AstronomerV2 } from '../components/AstronomerV2'
 import { Perspective } from '../components/Perspective'
@@ -7,14 +8,16 @@ export default function AstronomerPreviewV2({
   desktopParallax = false,
   saturnHandoff = false,
   showStars = true,
+  hero = <PublishedHero />,
 }: {
   desktopParallax?: boolean
   saturnHandoff?: boolean
   showStars?: boolean
+  hero?: ReactNode
 }) {
   return (
     <div className="perspective-preview">
-      <PublishedHero />
+      {hero}
       <Perspective />
       <AstronomerV2
         desktopParallax={desktopParallax}

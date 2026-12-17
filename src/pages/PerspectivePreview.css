@@ -170,3 +170,61 @@
     flex-basis: 4.5rem;
   }
 }
+
+@media (width < 40rem) {
+  [data-perspective-version='v3'] .perspective-distance {
+    gap: 1rem;
+  }
+
+  [data-perspective-version='v3'] .perspective-number {
+    font-size: min(25.13vw, 6.125rem);
+  }
+
+  [data-perspective-version='v3'] .perspective-caption {
+    max-inline-size: min(100%, 15.625rem);
+    font-weight: 700;
+  }
+}
+
+@media (40rem <= width < 64rem), (min-width: 64rem) and (pointer: coarse) {
+  [data-perspective-version='v3'] .perspective-caption {
+    font-size: clamp(1rem, 1.25vw, 1.5rem);
+    font-weight: 700;
+  }
+}
+
+@media (40rem <= width < 64rem) {
+  [data-perspective-version='v3'] .perspective-number {
+    font-size: min(15.625vw, 7.5rem);
+  }
+}
+
+@media (min-width: 64rem) and (pointer: coarse) {
+  [data-perspective-version='v3'] .perspective-number {
+    font-size: clamp(7.5rem, 10vw, 12rem);
+  }
+}
+
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  [data-perspective-version] .perspective-distance {
+    gap: clamp(1.25rem, 1.45vw, 1.75rem);
+  }
+
+  [data-perspective-version='v2'] .perspective-distance {
+    translate: calc(-50% - clamp(0.5rem, 1vw, 1.25rem)) -50%;
+  }
+
+  [data-perspective-version] .perspective-number {
+    --perspective-v2-number-size: clamp(5.875rem, 11.75vw, 14.1rem);
+    font-size: var(--perspective-v2-number-size);
+  }
+
+  [data-perspective-version='v3'] .perspective-distance {
+    justify-content: space-between;
+    min-inline-size: calc(var(--moon-size) + 2rem);
+  }
+
+  [data-perspective-version='v3'] .perspective-number {
+    font-size: calc(var(--perspective-v2-number-size) * 1.175);
+  }
+}

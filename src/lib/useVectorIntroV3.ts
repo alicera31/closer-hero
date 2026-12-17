@@ -43,10 +43,18 @@ function penEase(progress: number) {
   return (progress - 2.5 * tail * tail) / 0.9
 }
 
-export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
+export type HeroIntroVariant = 'fast-v3' | 'fast-v4' | 'fast-v5'
+
+export function useVectorIntroV3(
+  introSpeed: 1 | 2 = 1,
+  continuous = false,
+  introVariant?: HeroIntroVariant,
+) {
   const ref = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
+    const compactIntro = introVariant !== undefined
+    const syncReveal = introVariant === 'fast-v4' || introVariant === 'fast-v5'
     const hero = ref.current!
     const get = <T extends Element>(selector: string) =>
       hero.querySelector<T>(selector)!
@@ -114,16 +122,32 @@ export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
           onComplete: finish,
         })
         timeline = tl
-        const lastPair = t.secondPairInterval + t.thirdPairInterval
         const schedule = continuous ? continuousGesture : approvedGesture
         const { appear, open, slide, rotate, flight } = schedule
         const landing = flight + t.flightDuration
-        const menu = (landing + t.pauseAfterLanding) / introSpeed
-        const lines = menu + lastPair + t.pairDuration + t.pauseBeforeLines
-        const button =
-          lines +
-          (split!.lines.length - 1) * t.lineInterval +
-          t.buttonDelayAfterLastLineStart
+        const pace = compactIntro ? 1.9 : 1
+        const pauseAfterLanding = compactIntro ? 0.16 : t.pauseAfterLanding
+        const pauseBeforeLines = compactIntro ? 0.06 : t.pauseBeforeLines
+        const buttonDelay = compactIntro
+          ? 0.34
+          : t.buttonDelayAfterLastLineStart
+        const menuSpeed = syncReveal ? 1.5 : 1
+        const pairDuration = t.pairDuration / menuSpeed
+        const secondPair = t.secondPairInterval / menuSpeed
+        const lastPair = secondPair + t.thirdPairInterval / menuSpeed
+        const menu =
+          (landing + (syncReveal ? 0 : pauseAfterLanding)) / introSpeed
+        const lines = syncReveal
+          ? menu
+          : menu + lastPair + pairDuration + pauseBeforeLines
+        const lineInterval = introVariant === 'fast-v4' ? 0 : t.lineInterval
+        let button: number | string =
+          lines + (split!.lines.length - 1) * lineInterval + buttonDelay
+        if (introVariant === 'fast-v4') button = menu
+        // Follow the end of the preceding text tween, including its stagger.
+        if (introVariant === 'fast-v5') button = '>'
+        // Keep the handoff fade at the same on-screen duration at either pace.
+        const markFade = 0.12 * pace
         const playVideo = () => {
           void video.play().catch(() => {})
         }
@@ -215,29 +239,29 @@ export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
             { clipPath: 'inset(0% 0 0 0)', duration: t.videoDuration },
             flight + t.videoDelay,
           )
-          .to(mark, { autoAlpha: 1, duration: 0.12 }, landing - 0.12)
+          .to(mark, { autoAlpha: 1, duration: markFade }, landing - markFade)
           .set(art, { visibility: 'hidden' }, landing)
 
         if (continuous) {
           // Короткое растворение движущегося контура в постоянном знаке шапки.
-          intro.to(art, { opacity: 0, duration: 0.12 }, landing - 0.12)
+          intro.to(art, { opacity: 0, duration: markFade }, landing - markFade)
         }
 
-        const pairStarts = [0, t.secondPairInterval, lastPair]
+        const pairStarts = [0, secondPair, lastPair]
         left.forEach((link, i) => {
           tl.to(
             [link, right[i]],
-            { opacity: 1, duration: t.pairDuration, ease: 'sine.inOut' },
+            { opacity: 1, duration: pairDuration, ease: 'sine.inOut' },
             menu + pairStarts[i],
           )
         })
-        tl.to('.menu-toggle', { opacity: 1, duration: t.pairDuration }, menu)
+        tl.to('.menu-toggle', { opacity: 1, duration: pairDuration }, menu)
           .to(
             split!.lines,
             {
               yPercent: 0,
               duration: t.lineDuration,
-              stagger: t.lineInterval,
+              stagger: lineInterval,
               ease: 'power3.out',
             },
             lines,
@@ -250,9 +274,13 @@ export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
           )
         if (time * introSpeed >= flight + t.videoDelay && video.paused)
           playVideo()
+        // Apply the opening state before taking away the pending-state cover.
+        if (compactIntro) tl.render(time, true, true)
         hero.dataset.intro = 'playing'
-        tl.play(time)
+        tl.timeScale(pace).play(time)
       }, hero)
+      // Resizing can remove a headline line and shorten the rebuilt timeline.
+      if (compactIntro && timeline && time >= timeline.duration()) finish()
     }
 
     async function start() {
@@ -296,6 +324,6 @@ export function useVectorIntroV3(introSpeed: 1 | 2 = 1, continuous = false) {
       window.removeEventListener('keydown', replay)
       clear()
     }
-  }, [introSpeed, continuous])
+  }, [introSpeed, continuous, introVariant])
   return ref
 }

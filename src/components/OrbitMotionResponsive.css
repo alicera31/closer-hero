@@ -1,0 +1,68 @@
+.orbit-responsive {
+  overflow: clip;
+}
+
+.orbit-responsive[data-orbit-responsive-active] {
+  block-size: var(--orbit-responsive-height);
+}
+
+.orbit-responsive[data-orbit-responsive-active] .orbit-gallery {
+  max-inline-size: 61rem;
+  overflow: visible;
+}
+
+/* Large touch tablets retain the Tablet composition across the Desktop breakpoint. */
+@media (min-width: 68rem) {
+  .orbit-responsive .orbit-gallery {
+    height: clamp(810px, 133.333333vw, 1140px);
+    aspect-ratio: auto;
+  }
+
+  .orbit-responsive .orbit-gallery-copy {
+    inset-inline-start: 50%;
+    width: 328px;
+    gap: 30px;
+  }
+
+  .orbit-responsive .orbit-gallery-copy h1 {
+    font-size: 60px;
+  }
+
+  .orbit-responsive .orbit-gallery-photo {
+    left: var(--tablet-x);
+    top: var(--tablet-y);
+    width: var(--tablet-w);
+    aspect-ratio: var(--tablet-ratio);
+  }
+}
+
+.orbit-responsive[data-orbit-responsive-active] .orbit-gallery-photo {
+  top: var(--orbit-responsive-center, 50%);
+  left: 50%;
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .orbit-responsive[data-orbit-responsive-active] .orbit-gallery {
+    height: 100dvh;
+  }
+
+  .orbit-responsive[data-orbit-responsive-active] .orbit-gallery-copy {
+    inset-block-start: 50%;
+    width: min(248px, 100%);
+    gap: 20px;
+  }
+
+  .orbit-responsive[data-orbit-responsive-active] .orbit-gallery-copy h1 {
+    font-size: 40px;
+  }
+
+  .orbit-responsive[data-orbit-responsive-active] .orbit-gallery-copy p {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .orbit-responsive[data-orbit-responsive-active] .orbit-gallery-photo {
+    width: calc(var(--mobile-w) * 0.4);
+    aspect-ratio: var(--mobile-ratio);
+  }
+}
