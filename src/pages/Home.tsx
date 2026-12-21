@@ -1,18 +1,14 @@
 import BookingPreview from './BookingPreview'
 import FooterPreview from './FooterPreview'
 
-export default function Home({
-  footerCinematic = false,
-}: {
-  footerCinematic?: boolean
-}) {
+export default function Home() {
   return (
     <BookingPreview>
       <FooterPreview
         saturnCinematic="responsive"
         orbitInteractive
         photoMotion="zoom"
-        footerCinematic={footerCinematic}
+        footerCinematic
       />
     </BookingPreview>
   )

@@ -118,7 +118,7 @@ export default function App() {
   ) {
     return (
       <Suspense>
-        <Home footerCinematic={path === '/preview/footer-cinematic-v1'} />
+        <Home />
       </Suspense>
     )
   }
