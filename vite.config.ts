@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const entrypoints: Record<string, string | undefined> = {
   hero: './src/PublishedHero.tsx',
+  production: './src/pages/Home.tsx',
   publish: './src/pages/Home.tsx',
 }
 

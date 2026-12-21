@@ -1,5 +1,9 @@
-import { useSyncExternalStore } from 'react'
-import { InsideObservatory } from '../components/InsideObservatory'
+import { type ReactNode, useContext, useSyncExternalStore } from 'react'
+import {
+  InsideObservatory,
+  type PhotoMotion,
+} from '../components/InsideObservatory'
+import { OrbitInteractiveContext } from '../lib/orbitInteraction'
 import OrbitResponsivePreview from './OrbitResponsivePreview'
 
 const narrowViewport =
@@ -23,27 +27,41 @@ export default function InsideObservatoryPreview({
   holdOpening = false,
   extendOrbitExit = false,
   responsive = false,
+  photoMotion,
+  desktopAfter,
+  narrowAfter,
 }: {
   holdOpening?: boolean
   extendOrbitExit?: boolean
   responsive?: boolean
+  photoMotion?: PhotoMotion
+  desktopAfter?: ReactNode
+  narrowAfter?: (layout: 'tablet' | 'mobile') => ReactNode
 }) {
   const layout = useSyncExternalStore(subscribe, getLayout)
   const desktop = layout === 'desktop'
+  const orbitInteractive = useContext(OrbitInteractiveContext)
 
   return (
     <div
       className="inside-observatory-preview"
       data-extended-orbit-exit={(desktop && extendOrbitExit) || undefined}
       data-adaptive-orbit-exit={(!desktop && responsive) || undefined}
+      data-saturn-cinematic={photoMotion ? 'responsive' : undefined}
     >
-      <OrbitResponsivePreview sharpHandoff desktopSaturnOverlap />
+      <OrbitInteractiveContext.Provider
+        value={orbitInteractive || !!photoMotion}
+      >
+        <OrbitResponsivePreview sharpHandoff desktopSaturnOverlap />
+      </OrbitInteractiveContext.Provider>
       {(desktop || responsive) && (
         <InsideObservatory
           layout={layout}
           initialHoldViewportRatio={holdOpening ? 0.3 : 0}
+          photoMotion={photoMotion}
         />
       )}
+      {desktop ? desktopAfter : narrowAfter?.(layout)}
     </div>
   )
 }

@@ -7,6 +7,12 @@ import { orbitMotionV8 } from './lib/orbitMotionV8'
 import { orbitMotionV9 } from './lib/orbitMotionV9'
 
 const Home = lazy(() => import('./pages/Home'))
+const BookingPreview = lazy(() => import('./pages/BookingPreview'))
+const FooterPreview = lazy(() => import('./pages/FooterPreview'))
+const PricingPreview = lazy(() => import('./pages/PricingPreview'))
+const PricingResponsivePreview = lazy(
+  () => import('./pages/PricingResponsivePreview'),
+)
 const InsideObservatoryPreview = lazy(
   () => import('./pages/InsideObservatoryPreview'),
 )
@@ -56,30 +62,92 @@ const OrbitMotionSpatial = lazy(async () => {
 })
 
 export default function App() {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  const pathname = window.location.pathname.replace(/\/$/, '')
-  const path =
-    pathname === base || pathname.startsWith(`${base}/`)
-      ? pathname.slice(base.length)
-      : pathname
-  if (path === '' || path === '/preview/inside-observatory-responsive-v1') {
+  const path = window.location.pathname.replace(/\/$/, '')
+  if (
+    path === '/preview/saturn-cinematic-v1' ||
+    path === '/preview/saturn-cinematic-responsive-v1' ||
+    path === '/preview/orbit-interactive-v1'
+  ) {
+    const orbitInteractive = path === '/preview/orbit-interactive-v1'
+    const saturnCinematic =
+      orbitInteractive || path === '/preview/saturn-cinematic-responsive-v1'
+        ? 'responsive'
+        : path === '/preview/saturn-cinematic-v1'
+          ? 'desktop'
+          : undefined
     return (
       <Suspense>
-        <Home />
+        <BookingPreview
+          saturnCinematic={saturnCinematic}
+          orbitInteractive={orbitInteractive}
+        />
+      </Suspense>
+    )
+  }
+
+  if (path === '/preview/footer-v1') {
+    return (
+      <Suspense>
+        <FooterPreview />
+      </Suspense>
+    )
+  }
+
+  if (path === '/preview/pricing-responsive-v1') {
+    return (
+      <Suspense>
+        <PricingResponsivePreview />
+      </Suspense>
+    )
+  }
+
+  if (path === '/preview/pricing-v1' || path === '/preview/pricing-v2') {
+    return (
+      <Suspense>
+        <PricingPreview
+          version={path === '/preview/pricing-v2' ? 'v2' : 'v1'}
+        />
       </Suspense>
     )
   }
 
   if (
+    path === '' ||
+    path === '/preview/booking-v1' ||
+    path === '/preview/footer-cinematic-v1'
+  ) {
+    return (
+      <Suspense>
+        <Home footerCinematic={path === '/preview/footer-cinematic-v1'} />
+      </Suspense>
+    )
+  }
+
+  if (
+    path === '/preview/inside-parallax-v2' ||
+    path === '/preview/inside-parallax-v1' ||
+    path === '/preview/inside-observatory-responsive-v1' ||
     path === '/preview/inside-observatory-v1' ||
     path === '/preview/inside-observatory-v2' ||
     path === '/preview/inside-observatory-v3'
   ) {
+    const photoMotion =
+      path === '/preview/inside-parallax-v2'
+        ? 'zoom'
+        : path === '/preview/inside-parallax-v1'
+          ? 'parallax'
+          : undefined
+    const responsive =
+      !!photoMotion || path === '/preview/inside-observatory-responsive-v1'
     return (
       <Suspense>
         <InsideObservatoryPreview
           holdOpening={path !== '/preview/inside-observatory-v1'}
-          extendOrbitExit={path === '/preview/inside-observatory-v3'}
+          extendOrbitExit={
+            responsive || path === '/preview/inside-observatory-v3'
+          }
+          responsive={responsive}
+          photoMotion={photoMotion}
         />
       </Suspense>
     )

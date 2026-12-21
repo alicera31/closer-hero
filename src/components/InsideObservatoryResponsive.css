@@ -1,7 +1,3 @@
-.inside-observatory-preview[data-adaptive-orbit-exit] {
-  --orbit-exit-space: calc(100vw * 225 / 1920);
-}
-
 .inside-observatory-preview[data-adaptive-orbit-exit] .orbit-responsive {
   padding-block-end: var(--orbit-exit-space);
 }

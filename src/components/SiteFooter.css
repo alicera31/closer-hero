@@ -1,0 +1,230 @@
+.site-footer {
+  --footer-art-height: 114.2794%;
+  --footer-art-x: 50%;
+  --footer-top: clamp(88px, 13.7037dvh, 148px);
+  --footer-address-size: clamp(44px, 3.125vw, 60px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 64px;
+  min-block-size: 100dvh;
+  overflow: clip;
+  padding: var(--footer-top) 16px 40px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.site-footer-art {
+  position: absolute;
+  inset: 0 0 auto;
+  inline-size: 100%;
+  block-size: var(--footer-art-height);
+  object-fit: cover;
+  object-position: var(--footer-art-x) top;
+  pointer-events: none;
+}
+
+.site-footer[data-footer-cinematic] {
+  --footer-cinematic-art-min-height: 700px;
+}
+
+.site-footer[data-footer-cinematic] .site-footer-art {
+  block-size: max(
+    calc(var(--footer-art-height) + 5%),
+    var(--footer-cinematic-art-min-height)
+  );
+  transform-origin: var(--footer-art-x) 36%;
+}
+
+.site-footer[data-footer-cinematic][data-footer-motion] .site-footer-art {
+  scale: var(--footer-art-scale, 1);
+}
+
+.site-footer-scene:has(> .site-footer[data-footer-motion])::after {
+  content: '';
+  display: block;
+  block-size: 60dvh;
+}
+
+.site-footer-scene > .site-footer[data-footer-motion] {
+  position: sticky;
+  /* On short viewports, let the credits enter before pinning the frame. */
+  top: min(0px, calc(100dvh - var(--footer-height, 100dvh)));
+}
+
+.site-footer-top,
+.site-footer-credits {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.site-footer-top {
+  gap: max(
+    16px,
+    calc(33.1481dvh - var(--footer-top) - 2 * var(--footer-address-size) - 2px)
+  );
+}
+
+.site-footer-address {
+  display: grid;
+  gap: 2px;
+  font-size: var(--footer-address-size);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.site-footer-mask,
+.site-footer-address-line {
+  display: block;
+}
+
+.site-footer-mask {
+  overflow: clip;
+}
+
+.site-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  justify-items: center;
+  gap: clamp(40px, 4.1667vw, 80px);
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.03em;
+}
+
+.site-footer-links a:first-child {
+  justify-self: end;
+}
+
+.site-footer-links a:last-child {
+  justify-self: start;
+}
+
+.site-footer-credits {
+  gap: 40px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 13px;
+  letter-spacing: -0.03em;
+}
+
+.site-footer-credits small {
+  font: inherit;
+}
+
+.site-footer[data-footer-motion] .site-footer-address-line {
+  translate: 0 var(--footer-mask-offset, 0%);
+}
+
+.site-footer[data-footer-motion] .site-footer-links:not(:focus-within) {
+  opacity: var(--footer-contacts-opacity, 1);
+}
+
+.site-footer[data-footer-motion] .site-footer-credits {
+  opacity: var(--footer-credits-opacity, 1);
+}
+
+/* Let the fixed header blend with the artwork only while it is above the footer. */
+.footer-v1-preview:has(.site-footer[data-footer-under-header])
+  .perspective-preview
+  > .hero {
+  z-index: auto;
+  isolation: auto;
+}
+
+.footer-v1-preview:has(.site-footer[data-footer-under-header]) .hero-header {
+  z-index: 2;
+  mix-blend-mode: difference;
+}
+
+@media (width < 68rem),
+  (width <= 86rem) and (pointer: coarse) and (hover: none) {
+  .site-footer {
+    --footer-art-height: 100%;
+    padding-top: 80px;
+  }
+
+  .site-footer[data-footer-cinematic] {
+    --footer-cinematic-art-min-height: 1000px;
+  }
+
+  .site-footer-top {
+    gap: 80px;
+  }
+
+  .site-footer-address {
+    gap: 10px;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+
+  .site-footer-links {
+    grid-template-columns: 1fr;
+    width: auto;
+    gap: 10px;
+    font-weight: 500;
+    line-height: 31px;
+    letter-spacing: var(--tracking-closer);
+  }
+
+  .site-footer-links a:first-child,
+  .site-footer-links a:last-child {
+    justify-self: center;
+  }
+
+  .site-footer-credits {
+    gap: 30px;
+    font-weight: 500;
+    line-height: 10px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (width < 38rem),
+  (width < 68rem) and (orientation: landscape) and (height < 32rem),
+  (width <= 86rem) and (pointer: coarse) and (hover: none) and (orientation: landscape) and (height < 32rem) {
+  .site-footer {
+    --footer-art-height: 111.3743%;
+    --footer-art-x: 48.3849%;
+  }
+
+  .site-footer[data-footer-cinematic] {
+    --footer-cinematic-art-min-height: 850px;
+  }
+
+  .site-footer-top {
+    gap: 48px;
+  }
+
+  .site-footer-address {
+    align-content: start;
+    gap: 0;
+    min-block-size: 102px;
+    font-size: clamp(24px, 7.1795vw, 28px);
+    letter-spacing: -0.02em;
+  }
+
+  .site-footer-postcode {
+    display: block;
+  }
+
+  .site-footer-links {
+    font-size: 18px;
+    line-height: 23px;
+  }
+
+  .site-footer-credits small {
+    font-weight: 400;
+    line-height: 14px;
+    letter-spacing: var(--tracking-closer);
+  }
+}

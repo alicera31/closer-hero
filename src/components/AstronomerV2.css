@@ -115,6 +115,57 @@
   block-size: calc(20 * var(--theo-unit));
 }
 
+.theo-scene[data-theo-settle] {
+  --theo-settle-offset: calc(
+    (var(--theo-settle-progress, 1) - 1) * var(--theo-unit)
+  );
+}
+
+@media (width < 75rem),
+  (width <= 86rem) and (pointer: coarse) and (hover: none) {
+  .theo-scene[data-theo-settle] .theo-name span {
+    margin-block-start: calc(
+      var(--theo-settle-offset) * var(--theo-name-travel)
+    );
+  }
+
+  .theo-scene[data-theo-settle] .theo-name span:first-child {
+    --theo-name-travel: 50;
+  }
+
+  .theo-scene[data-theo-settle] .theo-name span:last-child {
+    --theo-name-travel: 68;
+  }
+}
+
+@media (width < 42rem) {
+  /* Distances between the supplied mobile frames at the 390 px reference. */
+  .theo-scene[data-theo-settle] .theo-name span:first-child {
+    inset-block-start: calc(99 * var(--theo-unit));
+  }
+
+  .theo-scene[data-theo-settle] .theo-name span:last-child {
+    inset-block-start: calc(520 * var(--theo-unit));
+  }
+
+  .theo-scene[data-theo-settle] .theo-quote {
+    translate: 0 calc(26 * var(--theo-settle-offset));
+    inset-block-start: calc(18 * var(--theo-unit));
+  }
+}
+
+@media (42rem <= width < 75rem) {
+  /* Theo moves from y=34 to y=67 in the tablet composition. */
+  .theo-scene[data-theo-settle] .theo-name span:first-child {
+    --theo-name-travel: 33;
+    inset-block-start: calc(67 * var(--theo-unit));
+  }
+
+  .theo-scene[data-theo-settle] .theo-name span:last-child {
+    --theo-name-travel: 45;
+  }
+}
+
 .theo-stars {
   position: absolute;
   inset: 0 auto auto 0;

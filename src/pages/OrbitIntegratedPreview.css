@@ -1,5 +1,22 @@
 .orbit-integrated {
+  position: relative;
   background: #fff;
+}
+
+.orbit-navigation-stop {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+/* Target the composed Orbit frame before the extra white exit space. */
+.orbit-integrated:has([data-orbit-v6-active], [data-orbit-responsive-active])
+  .orbit-navigation-stop {
+  inset-block-start: auto;
+  inset-block-end: calc(100dvh + var(--orbit-exit-space, 0px));
+}
+
+.orbit-integrated:has([data-orbit-responsive-active]) .orbit-navigation-stop {
+  inset-block-end: calc(100svh + var(--orbit-exit-space, 0px));
 }
 
 .orbit-jupiter-transition {

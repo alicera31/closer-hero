@@ -1,26 +1,27 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useContext, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import {
+  createOrbitPace,
+  OrbitInteractiveContext,
+} from '../lib/orbitInteraction'
 import { orbitMotionV6 as motion } from '../lib/orbitMotionV6'
-import { orbitMotionV9 as entrance } from '../lib/orbitMotionV9'
 import { OrbitGallery } from './OrbitGallery'
 import './OrbitMotionResponsive.css'
 
 const turn = 2 * Math.PI
-// photo-02 first, then the neighboring slots on both sides, then the far slot.
-const entryGroup = [1, 0, 1, 2, 3, 2]
-const groupOffsets = [0, 0.44, 1.26, 1.75]
-const clampProgress = gsap.utils.clamp(0, 1)
-const wrapAngle = gsap.utils.wrap(-Math.PI, Math.PI)
 
 export function OrbitMotionResponsive() {
   const ref = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLSpanElement>(null)
+  const interactive = useContext(OrbitInteractiveContext)
 
   useLayoutEffect(() => {
     const host = ref.current!
+    const viewportGuide = viewportRef.current!
     const stage = host.querySelector<HTMLElement>('.orbit-gallery')!
     const copy = stage.querySelector<HTMLElement>('.orbit-gallery-copy')!
     const photos = [
-      ...stage.querySelectorAll<HTMLImageElement>('.orbit-gallery-photo'),
+      ...stage.querySelectorAll<HTMLElement>('.orbit-gallery-photo'),
     ]
     const media = gsap.matchMedia()
 
@@ -28,116 +29,31 @@ export function OrbitMotionResponsive() {
       '(prefers-reduced-motion: no-preference)',
       () => {
         host.dataset.orbitResponsiveActive = ''
-        gsap.set(photos, { xPercent: -50, yPercent: -50 })
-        const moveStage = gsap.quickSetter(stage, 'y', 'px')
-        const firstPhoto = photos[motion.firstPhotoIndex]
-        const scaleFirstX = gsap.quickSetter(firstPhoto, 'scaleX')
-        const scaleFirstY = gsap.quickSetter(firstPhoto, 'scaleY')
-        const frames = photos.map((photo) => ({
-          photo,
-          x: gsap.quickSetter(photo, 'x', 'px'),
-          y: gsap.quickSetter(photo, 'y', 'px'),
-          width: 0,
-          height: 0,
-          visible: true,
-          entryAngle: 0,
+        gsap.set(photos, { xPercent: -50, yPercent: -50, scale: 1 })
+        const frames = photos.map((photo, index) => ({
+          setX: gsap.quickSetter(photo, 'x', 'px'),
+          setY: gsap.quickSetter(photo, 'y', 'px'),
+          setScaleX: gsap.quickSetter(photo, 'scaleX'),
+          setScaleY: gsap.quickSetter(photo, 'scaleY'),
+          slot:
+            motion.firstPhotoAngle +
+            (turn * (index - motion.firstPhotoIndex)) / photos.length,
         }))
-        let viewport = 0
-        let copyCenter = 0
-        let openingCenter = 0
-        let firstInset = 0
         let radiusX = 0
         let radiusY = 0
-        let entryDepth = 0
-        let travelled = 0
         let angle = 0
-        let inView = false
-        let scrollFrame = 0
 
         function render() {
-          const firstHeight = frames[motion.firstPhotoIndex].height
-          const growth = clampProgress((travelled - firstInset) / firstHeight)
-          const remaining = (1 - growth) ** 2
-          const scale = 1 - (1 - entrance.initialScale) * remaining
-          scaleFirstX(scale)
-          scaleFirstY(scale)
-
-          frames.forEach((frame, index) => {
-            const group = entryGroup[index]
-            const entryAt = firstInset + groupOffsets[group] * entryDepth
-            const entryTravel = travelled - entryAt
-            const visible = entryTravel > 0
-            const position =
-              angle +
-              motion.firstPhotoAngle +
-              (turn * (index - motion.firstPhotoIndex)) / frames.length
-            if (visible !== frame.visible) {
-              frame.visible = visible
-              frame.photo.style.visibility = visible ? '' : 'hidden'
-              if (visible && group !== 0) {
-                const edgeY = entryAt - openingCenter + frame.height / 2
-                const rightArc = Math.asin(
-                  gsap.utils.clamp(-1, 1, edgeY / radiusY),
-                )
-                const leftArc = Math.PI - rightArc
-                const rightOffset = wrapAngle(rightArc - position)
-                const leftOffset = wrapAngle(leftArc - position)
-                frame.entryAngle =
-                  index === 0 || index === 5
-                    ? leftOffset
-                    : index === 4 &&
-                        Math.abs(leftOffset) < Math.abs(rightOffset)
-                      ? leftOffset
-                      : rightOffset
-              }
-            }
-            if (!visible) return
-
-            if (group === 0) {
-              // Use the approved leading-edge alignment and ease out the upward boost.
-              const upperArc = clampProgress((-Math.sin(position) - 0.7) / 0.25)
-              const weight = upperArc ** 2 * (3 - 2 * upperArc)
-              frame.x(Math.cos(position) * radiusX)
-              frame.y(
-                Math.sin(position) * radiusY -
-                  ((frame.height * (1 - scale)) / 2 +
-                    firstHeight * growth * entrance.boost * remaining) *
-                    weight,
-              )
-              return
-            }
-
-            // Join the ellipse at the lower viewport edge. Easing the angular
-            // offset keeps the entry on the arc, clear of the central text.
-            const progress = clampProgress(entryTravel / (frame.height * 0.7))
-            const blend = progress ** 2 * (3 - 2 * progress)
-            const arc = position + frame.entryAngle * (1 - blend)
-            frame.x(Math.cos(arc) * radiusX)
-            frame.y(Math.sin(arc) * radiusY)
-          })
-        }
-
-        function readScroll() {
-          const { top, bottom } = host.getBoundingClientRect()
-          const distance = Math.max(0, viewport - top)
-          travelled = distance * motion.riseSpeed
-          moveStage(openingCenter - copyCenter + distance - travelled)
-          inView = top < viewport && bottom > 0
-          if (travelled <= firstInset) angle = 0
-          render()
-        }
-
-        function onScroll() {
-          if (scrollFrame) return
-          scrollFrame = requestAnimationFrame(() => {
-            scrollFrame = 0
-            readScroll()
+          frames.forEach(({ setX, setY, slot }) => {
+            const position = angle + slot
+            setX(Math.cos(position) * radiusX)
+            setY(Math.sin(position) * radiusY)
           })
         }
 
         function refresh() {
-          viewport = document.documentElement.clientHeight
-          copyCenter = copy.offsetTop
+          const viewport = viewportGuide.clientHeight
+          const copyCenter = copy.offsetTop
           const width = stage.clientWidth
           const height = stage.clientHeight
           const tablet = matchMedia('(min-width: 38rem)').matches
@@ -149,14 +65,24 @@ export function OrbitMotionResponsive() {
           const clearance = tablet && !shortLandscape ? 12 : 8
           const text = [...copy.children] as HTMLElement[]
 
-          frames.forEach((frame) => {
-            frame.width = frame.photo.offsetWidth
-            frame.height = frame.photo.offsetHeight
+          // Scale the images around their centers and measure the original orbit geometry.
+          const scale = Number(
+            getComputedStyle(host).getPropertyValue(
+              '--orbit-responsive-photo-scale',
+            ),
+          )
+          frames.forEach(({ setScaleX, setScaleY }) => {
+            setScaleX(scale)
+            setScaleY(scale)
           })
+          const sizes = photos.map((photo) => ({
+            width: photo.offsetWidth,
+            height: photo.offsetHeight,
+          }))
 
           let fit = 1
-          frames.forEach((frame, index) => {
-            const neighbor = frames[(index + 1) % frames.length]
+          sizes.forEach((frame, index) => {
+            const neighbor = sizes[(index + 1) % sizes.length]
             fit = Math.max(
               fit,
               Math.hypot(
@@ -183,34 +109,33 @@ export function OrbitMotionResponsive() {
           radiusX *= fit
           radiusY *= fit
 
-          firstInset = viewport * 0.03
-          openingCenter =
-            radiusY + frames[motion.firstPhotoIndex].height / 2 + firstInset
-          // End at the reference's copy center, with no scroll-only tail.
+          // Leave the orbit below the fold at entry and retain the final copy alignment.
+          const largestHalfHeight =
+            Math.max(...sizes.map(({ height }) => height)) / 2
+          const openingCenter = radiusY + largestHalfHeight + viewport * 0.03
           const finalCenter = (copyCenter / height) * viewport
-          const totalRise = viewport + openingCenter - finalCenter
-          const settleTravel =
-            Math.max(...frames.map(({ height }) => height)) * 0.7
-          entryDepth = Math.min(
-            radiusY,
-            (totalRise - firstInset - settleTravel) / groupOffsets.at(-1)!,
-          )
-          const sectionHeight = totalRise / motion.riseSpeed
           host.style.setProperty(
             '--orbit-responsive-height',
-            `${sectionHeight}px`,
+            `${viewport + openingCenter - finalCenter}px`,
           )
           stage.style.setProperty(
             '--orbit-responsive-center',
             `${copyCenter}px`,
           )
-          readScroll()
+          stage.style.setProperty(
+            '--orbit-responsive-lead',
+            `${openingCenter - copyCenter}px`,
+          )
+          render()
         }
 
+        const orbitDelta = interactive ? createOrbitPace(stage) : null
         function tick(_time: number, delta: number) {
-          if (!inView || travelled <= firstInset) return
+          const frameDelta = Math.min(delta, 50)
+          const angleDelta = orbitDelta?.(frameDelta) ?? frameDelta
           angle =
-            (angle + (turn * delta) / (motion.revolutionSeconds * 1000)) % turn
+            (angle + (turn * angleDelta) / (motion.revolutionSeconds * 1000)) %
+            turn
           render()
         }
 
@@ -218,34 +143,36 @@ export function OrbitMotionResponsive() {
         const resize = new ResizeObserver(refresh)
         resize.observe(stage)
         resize.observe(copy)
-        window.addEventListener('resize', refresh)
-        window.addEventListener('scroll', onScroll, { passive: true })
-        gsap.ticker.add(tick)
+        resize.observe(viewportGuide)
+        const visibility = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) gsap.ticker.add(tick)
+          else gsap.ticker.remove(tick)
+        })
+        visibility.observe(host)
 
         return () => {
           resize.disconnect()
-          window.removeEventListener('resize', refresh)
-          window.removeEventListener('scroll', onScroll)
-          cancelAnimationFrame(scrollFrame)
+          visibility.disconnect()
           gsap.ticker.remove(tick)
           delete host.dataset.orbitResponsiveActive
           host.style.removeProperty('--orbit-responsive-height')
           stage.style.removeProperty('--orbit-responsive-center')
-          stage.style.removeProperty('transform')
-          for (const photo of photos) {
-            photo.style.removeProperty('visibility')
-            photo.style.removeProperty('transform')
-          }
+          stage.style.removeProperty('--orbit-responsive-lead')
         }
       },
       host,
     )
 
     return () => media.revert()
-  }, [])
+  }, [interactive])
 
   return (
     <div className="orbit-responsive" ref={ref}>
+      <span
+        ref={viewportRef}
+        className="orbit-responsive-viewport"
+        aria-hidden="true"
+      />
       <OrbitGallery />
     </div>
   )

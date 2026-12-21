@@ -34,7 +34,11 @@ export function useAstronomerScrollV2(
       {
         animated: '(prefers-reduced-motion: no-preference)',
         desktop: '(min-width: 75rem)',
-        ...(saturnHandoff && { mobile: '(width < 42rem)' }),
+        ...(saturnHandoff && {
+          mobile: '(width < 42rem)',
+          settleNames:
+            '(width < 75rem), (width <= 86rem) and (pointer: coarse) and (hover: none)',
+        }),
       },
       ({ conditions }) => {
         if (!conditions?.animated) return
@@ -49,11 +53,8 @@ export function useAstronomerScrollV2(
         const stars = '.theo-stars'
         const size = () => portrait.getBoundingClientRect().width / 900
         const parallax = desktopParallax && conditions.desktop
-        const parallaxSize = conditions.mobile
-          ? () => portrait.getBoundingClientRect().width / 310
-          : size
-        const nameOffset = conditions.mobile ? 22 : parallax ? 40 : 20
-        const quoteOffset = conditions.mobile ? 42 : parallax ? 74 : 50
+        const nameOffset = parallax ? 40 : 20
+        const quoteOffset = parallax ? 74 : 50
 
         const cropFrame = ({ frame }: typeof wide) => ({
           x: () => (conditions.desktop ? (frame.x - wide.frame.x) * size() : 0),
@@ -107,7 +108,6 @@ export function useAstronomerScrollV2(
         )
 
         const framing = timeline(entranceEnd, starsStart)
-        framing
           .fromTo(
             crop,
             cropFrame(close),
@@ -120,33 +120,52 @@ export function useAstronomerScrollV2(
             { ...cropImage(middle), duration: 0.5 },
             0,
           )
-          .fromTo(
-            names,
-            { y: 0 },
-            { y: () => nameOffset * parallaxSize(), duration: 0.5 },
-            0,
-          )
-          .fromTo(
-            quote,
-            { y: () => 20 * size() },
-            { y: () => quoteOffset * parallaxSize(), duration: 0.5 },
-            0,
-          )
           .to(crop, { ...cropFrame(wide), duration: 0.5 }, 0.5)
           .to(image, { ...cropImage(wide), duration: 0.5 }, 0.5)
-          .to([names, quote], { y: 0, duration: 0.5 }, 0.5)
+
+        if (conditions.settleNames) {
+          framing.fromTo(
+            section,
+            { '--theo-settle-progress': 0 },
+            { '--theo-settle-progress': 1, duration: 1 },
+            0,
+          )
+        } else {
+          framing
+            .fromTo(
+              names,
+              { y: 0 },
+              { y: () => nameOffset * size(), duration: 0.5 },
+              0,
+            )
+            .to(names, { y: 0, duration: 0.5 }, 0.5)
+        }
+
+        if (!conditions.mobile) {
+          framing
+            .fromTo(
+              quote,
+              { y: () => 20 * size() },
+              { y: () => quoteOffset * size(), duration: 0.5 },
+              0,
+            )
+            .to(quote, { y: 0, duration: 0.5 }, 0.5)
+        }
 
         if (parallax) {
           // Двигается вся рамка. Трансформации кадрирования внутри неё
           // идут по прежней траектории.
+          const frameLayers = conditions.settleNames
+            ? [portrait, names]
+            : portrait
           framing
             .fromTo(
-              portrait,
+              frameLayers,
               { y: 0 },
               { y: () => -28 * size(), duration: 0.5 },
               0,
             )
-            .to(portrait, { y: 0, duration: 0.5 }, 0.5)
+            .to(frameLayers, { y: 0, duration: 0.5 }, 0.5)
         }
 
         if (saturnHandoff && conditions.desktop) return

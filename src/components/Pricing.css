@@ -1,0 +1,305 @@
+.pricing {
+  position: relative;
+  --pricing-unit: min(1px, calc(100vw / 1920), calc((100dvh - 100px) / 980));
+  --pricing-inset: max(100px, calc(160 * var(--pricing-unit)));
+  background: #000;
+  color: #fff;
+  font-weight: 400;
+  text-align: center;
+}
+
+.pricing-anchor {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.pricing-stage {
+  padding-block-start: var(--pricing-inset);
+  padding-block-end: max(
+    40px,
+    calc(100dvh - var(--pricing-inset) - 734 * var(--pricing-unit))
+  );
+}
+
+.pricing-intro {
+  display: grid;
+  justify-items: center;
+  gap: calc(40 * var(--pricing-unit));
+}
+
+.pricing-title-mask {
+  overflow: clip;
+}
+
+.pricing-intro h2 {
+  color: #f2efe9;
+  font-size: calc(90 * var(--pricing-unit));
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+}
+
+.pricing-intro p {
+  width: calc(386 * var(--pricing-unit));
+  font-size: calc(18 * var(--pricing-unit));
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.pricing-cards {
+  display: grid;
+  grid-template-columns: repeat(2, calc(712 * var(--pricing-unit)));
+  gap: calc(40 * var(--pricing-unit));
+  justify-content: center;
+  margin-top: calc(80 * var(--pricing-unit));
+}
+
+.pricing-card {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(734 * var(--pricing-unit));
+  padding: calc(40 * var(--pricing-unit));
+  background: #0d0d0d;
+}
+
+.pricing-card--pair {
+  background: #000 url('../assets/pricing/eclipse.png') center / 100% 100%
+    no-repeat;
+}
+
+.pricing-card h3 {
+  font-size: calc(36 * var(--pricing-unit));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.pricing-card-description {
+  margin-top: calc(20 * var(--pricing-unit));
+  color: #fff8;
+  font-size: calc(18 * var(--pricing-unit));
+  font-weight: 500;
+  line-height: calc(23 * var(--pricing-unit));
+}
+
+.pricing-card-price {
+  margin-top: calc(60 * var(--pricing-unit));
+  font-size: calc(60 * var(--pricing-unit));
+  line-height: 1;
+  letter-spacing: -0.11em;
+}
+
+.pricing-card-visit {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: calc(8 * var(--pricing-unit));
+  height: calc(88 * var(--pricing-unit));
+  margin-top: calc(20 * var(--pricing-unit));
+  background-color: #ffffff1a;
+  letter-spacing: -0.02em;
+}
+
+.pricing-card-visit p:first-of-type {
+  font-size: calc(18 * var(--pricing-unit));
+  font-weight: 500;
+  line-height: calc(14 * var(--pricing-unit));
+}
+
+.pricing-card-visit p:last-of-type {
+  color: #fff9;
+  font-size: calc(14 * var(--pricing-unit));
+  line-height: calc(16 * var(--pricing-unit));
+}
+
+.pricing-card-visit img {
+  position: absolute;
+  top: 50%;
+  width: calc(61 * var(--pricing-unit));
+  height: calc(62 * var(--pricing-unit));
+  translate: 0 -50%;
+  filter: grayscale(1);
+}
+
+.pricing-card-moon-left {
+  left: calc(12 * var(--pricing-unit));
+}
+
+.pricing-card-moon-right {
+  right: calc(12 * var(--pricing-unit));
+}
+
+.pricing-card--group .pricing-card-moon-left {
+  width: calc(64 * var(--pricing-unit));
+  height: calc(64 * var(--pricing-unit));
+}
+
+.pricing-card-features {
+  display: grid;
+  justify-items: center;
+  gap: calc(16 * var(--pricing-unit));
+  margin-top: calc(20 * var(--pricing-unit));
+  padding-top: calc(20 * var(--pricing-unit));
+  border-top: 1px solid #ffffff1a;
+  font-weight: 500;
+}
+
+.pricing-card-features h4 {
+  min-width: calc(80 * var(--pricing-unit));
+  padding: calc(4 * var(--pricing-unit)) calc(12 * var(--pricing-unit));
+  background: #ffffff1a;
+  font-size: calc(12 * var(--pricing-unit));
+  line-height: 1;
+}
+
+.pricing-card-features ul {
+  display: grid;
+  justify-items: center;
+  gap: calc(8 * var(--pricing-unit));
+  font-size: calc(14 * var(--pricing-unit));
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.pricing-card-features li {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--pricing-unit));
+}
+
+.pricing-card-features li span {
+  width: calc(9 * var(--pricing-unit));
+  height: calc(5 * var(--pricing-unit));
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+  rotate: -45deg;
+}
+
+.pricing-card button {
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  width: calc(336 * var(--pricing-unit));
+  height: calc(70 * var(--pricing-unit));
+  margin-top: auto;
+  padding: calc(12 * var(--pricing-unit)) calc(16 * var(--pricing-unit));
+  background: #fff;
+  color: #000;
+  opacity: 1;
+  font-size: calc(16 * var(--pricing-unit));
+  line-height: 1;
+  text-align: left;
+}
+
+.pricing[data-motion] {
+  height: calc(100dvh + var(--pricing-scroll-distance, 0px));
+}
+
+.pricing[data-pricing-version='v2'][data-motion] .pricing-navigation-stop {
+  inset-block-start: var(--pricing-split-end, 0px);
+}
+
+.pricing[data-motion] .pricing-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 0;
+  overflow: clip;
+}
+
+.pricing[data-motion] .pricing-intro {
+  position: absolute;
+  inset: var(--pricing-inset) 0 auto;
+  translate: 0 var(--pricing-intro-offset, 0px);
+}
+
+.pricing[data-motion] .pricing-intro h2 {
+  translate: 0 var(--pricing-mask-offset, 0%);
+}
+
+.pricing[data-motion] .pricing-cards {
+  position: absolute;
+  inset: var(--pricing-inset) 0 auto;
+  grid-template-columns: calc(712 * var(--pricing-unit));
+  margin: 0;
+}
+
+.pricing[data-motion] .pricing-card {
+  grid-area: 1 / 1;
+  --pricing-slide: calc(376 * var(--pricing-unit) * var(--pricing-split, 0));
+}
+
+.pricing[data-motion] .pricing-card--group {
+  translate: var(--pricing-slide) var(--pricing-group-offset, 0px);
+}
+
+.pricing[data-motion] .pricing-card--group img {
+  filter: grayscale(var(--pricing-split, 0));
+}
+
+.pricing[data-motion] .pricing-card--pair {
+  z-index: 1;
+  translate: calc(-1 * var(--pricing-slide)) var(--pricing-pair-offset, 100dvh);
+}
+
+.pricing[data-motion]
+  .pricing-stage:not([data-pair-rising])
+  .pricing-card--pair {
+  visibility: hidden;
+}
+
+.pricing[data-pricing-version='v2'] {
+  /* Desktop reference 1477:958, 1920 × 1080. */
+  --pricing-inset: max(100px, calc(102 * var(--pricing-unit)));
+  --pricing-card-inset: calc(var(--pricing-inset) + 190 * var(--pricing-unit));
+}
+
+.pricing[data-pricing-version='v2'] .pricing-intro {
+  gap: calc(20 * var(--pricing-unit));
+  translate: none;
+}
+
+.pricing[data-pricing-version='v2'] .pricing-intro h2 {
+  font-size: calc(100 * var(--pricing-unit));
+  letter-spacing: var(--tracking-closer);
+}
+
+.pricing[data-pricing-version='v2'] .pricing-intro p {
+  width: calc(661 * var(--pricing-unit));
+  font-weight: 500;
+  line-height: calc(23 * var(--pricing-unit));
+  letter-spacing: var(--tracking-closer);
+}
+
+.pricing[data-pricing-version='v2'] .pricing-cards {
+  margin-top: calc(50 * var(--pricing-unit));
+}
+
+.pricing[data-pricing-version='v2'][data-motion] .pricing-cards {
+  inset-block-start: var(--pricing-card-inset);
+  margin-top: 0;
+}
+
+.pricing[data-pricing-version='v2']:not([data-motion]) .pricing-stage {
+  padding-block-end: calc(54 * var(--pricing-unit));
+}
+
+.pricing[data-pricing-version='v2'] .pricing-card--pair {
+  background-image: url('../assets/pricing/eclipse-v2.png');
+  background-position: center bottom;
+  background-size: 100% calc(100% - 11 * var(--pricing-unit));
+}
+
+.pricing[data-pricing-version='v2'] .pricing-card-price {
+  white-space: pre;
+}
+
+.pricing[data-pricing-version='v2'] .pricing-card button {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce), (height < 32rem) {
+  .pricing {
+    --pricing-unit: min(1px, calc(100vw / 1920));
+  }
+}

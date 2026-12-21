@@ -1,7 +1,14 @@
+.inside-observatory-preview:is(
+  [data-extended-orbit-exit],
+  [data-adaptive-orbit-exit]
+) {
+  --orbit-exit-space: calc(100vw * 225 / 1920);
+}
+
 .inside-observatory-preview[data-extended-orbit-exit]
   .orbit-integrated
   > .orbit-v6 {
-  padding-block-end: calc(var(--orbit-v6-tail, 0px) + 100vw * 225 / 1920);
+  padding-block-end: calc(var(--orbit-v6-tail, 0px) + var(--orbit-exit-space));
 }
 
 .inside-observatory {
@@ -90,6 +97,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.inside-observatory[data-horizontal][data-photo-motion]
+  .inside-observatory-photo {
+  overflow: clip;
+}
+
+.inside-observatory[data-horizontal][data-photo-motion]
+  .inside-observatory-photo
+  img {
+  transform: translateX(var(--inside-photo-shift, 0%))
+    scale(var(--inside-photo-scale, 1));
 }
 
 .inside-observatory-caption {

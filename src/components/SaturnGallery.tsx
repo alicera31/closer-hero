@@ -90,7 +90,8 @@ export function SaturnGallery({
       ref={gallery}
       className="saturn-gallery"
       data-saturn-desktop-overlap={desktopOverlap || undefined}
-      id="experience"
+      id="discover"
+      tabIndex={-1}
       aria-labelledby="saturn-heading"
     >
       <h2 className="sr-only" id="saturn-heading">

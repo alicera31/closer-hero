@@ -4,12 +4,30 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const cinematicMotion = {
+  desktop: {
+    moon: { scale: 1.06, yPercent: 0.55 },
+    planets: { scale: 1.08, yPercent: -1.3 },
+  },
+  tablet: {
+    moon: { scale: 1.04, yPercent: 0.4 },
+    planets: { scale: 1.05, yPercent: -0.8 },
+  },
+  mobile: {
+    moon: { scale: 1.03, yPercent: 0.3 },
+    planets: { scale: 1.04, yPercent: -0.6 },
+  },
+} as const
+
 export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
   const ref = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
     const section = ref.current!
     const media = gsap.matchMedia()
+    const cinematic = section
+      .closest('[data-saturn-cinematic]')
+      ?.getAttribute('data-saturn-cinematic')
 
     media.add(
       {
@@ -17,6 +35,14 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
         ...(refined && {
           desktop: '(min-width: 75rem)',
           mobile: '(width < 42rem)',
+        }),
+        ...(cinematic && {
+          cinematicDesktop:
+            '(min-width: 75rem) and (hover: hover) and (pointer: fine)',
+        }),
+        ...(cinematic === 'responsive' && {
+          cinematicShortLandscape:
+            '(pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem)',
         }),
       },
       ({ conditions }) => {
@@ -158,8 +184,35 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
           )
         })
 
+        const cinematicLayout = conditions.cinematicDesktop
+          ? 'desktop'
+          : cinematic === 'responsive'
+            ? conditions.mobile || conditions.cinematicShortLandscape
+              ? 'mobile'
+              : 'tablet'
+            : null
+        if (cinematicLayout) {
+          section.dataset.saturnCinematicMotion = cinematicLayout
+          const motion = cinematicMotion[cinematicLayout]
+          skies.forEach((sky, index) => {
+            const start = Math.max(0, index - 1)
+            const end = Math.min(steps, index + 0.8)
+            sequence.fromTo(
+              sky.querySelector('img'),
+              { scale: 1, yPercent: 0 },
+              {
+                ...(index === 0 ? motion.moon : motion.planets),
+                duration: end - start,
+                ease: 'sine.inOut',
+              },
+              start,
+            )
+          })
+        }
+
         return () => {
           delete section.dataset.saturnMotion
+          delete section.dataset.saturnCinematicMotion
         }
       },
       section,

@@ -1,0 +1,192 @@
+.pricing-responsive {
+  --pricing-unit: 1px;
+  position: relative;
+  overflow: clip;
+  padding-block: 80px;
+  background: #000;
+  color: #fff;
+  font-weight: 400;
+  text-align: center;
+}
+
+.pricing-responsive .pricing-intro {
+  gap: 30px;
+  padding-inline: 16px;
+}
+
+.pricing-responsive .pricing-intro h2 {
+  display: grid;
+  gap: 10px;
+  color: #fff;
+  font-size: 60px;
+  line-height: 0.9;
+  letter-spacing: var(--tracking-closer);
+}
+
+.pricing-responsive .pricing-intro p {
+  width: auto;
+  color: rgb(255 255 255 / 60%);
+  font-weight: 500;
+  line-height: 23px;
+  letter-spacing: var(--tracking-closer);
+}
+
+.pricing-responsive-cards {
+  display: grid;
+  gap: 40px;
+  width: min(688px, calc(100% - 80px));
+  margin: 60px auto 0;
+}
+
+.pricing-responsive .pricing-card button {
+  max-width: calc(100% - 20px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pricing-responsive .pricing-card-price {
+  white-space: pre;
+}
+
+.pricing-responsive .pricing-card--group img {
+  filter: none;
+}
+
+.pricing-responsive .pricing-card--pair {
+  background: #000 url('../assets/pricing/eclipse-tablet.png') right bottom /
+    max(100%, 712px) calc(100% - 12px) no-repeat;
+}
+
+.pricing-responsive[data-pricing-layout='tablet'] .pricing-card--pair li span {
+  display: none;
+}
+
+.pricing-responsive[data-pricing-layout='tablet']
+  .pricing-card--pair
+  .pricing-card-visit {
+  height: 87px;
+}
+
+.pricing-responsive[data-pricing-layout='tablet'] .pricing-card--pair button {
+  margin-bottom: 1px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-intro h2 {
+  gap: 0;
+  font-size: clamp(32px, 10.2564vw, 40px);
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-intro p {
+  width: min(240px, 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-responsive-cards {
+  gap: 0;
+  width: min(350px, calc(100% - 32px));
+  margin-top: 31px;
+  margin-inline: max(16px, calc((100% - 358px) / 2)) auto;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card--group {
+  min-height: 714px;
+  padding: 30px 0 89px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card h3 {
+  font-size: 24px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card-description {
+  padding-inline: 10px;
+  font-size: 16px;
+  line-height: 21px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card-price {
+  margin-top: 30px;
+  font-size: 40px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile']
+  .pricing-card--group
+  .pricing-card-price {
+  margin-top: 57px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card-visit {
+  height: 75px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile']
+  .pricing-card-visit
+  p:first-of-type {
+  font-size: 16px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card-visit img {
+  width: 50px;
+  height: 51px;
+  filter: none;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card-features {
+  gap: 30px;
+  margin-block: 30px 57px;
+  padding: 50px 10px 0;
+}
+
+.pricing-responsive[data-pricing-layout='mobile']
+  .pricing-card-features
+  li
+  span {
+  flex-shrink: 0;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card button {
+  width: min(310px, calc(100% - 40px));
+  padding-block: 10px;
+}
+
+.pricing-responsive[data-pricing-layout='mobile'] .pricing-card--pair {
+  min-height: 642px;
+  padding: 29px 0 26px;
+  background:
+    linear-gradient(#ffffff0d, #ffffff0d) top / 100% calc(100% - 4px) no-repeat,
+    #0d0d0d url('../assets/pricing/eclipse-mobile.png') center / 100% 100%
+      no-repeat;
+}
+
+.pricing-responsive[data-pricing-layout='mobile']
+  .pricing-card--pair
+  .pricing-card-features {
+  margin-bottom: 76px;
+}
+
+.pricing-responsive-viewport {
+  block-size: 100svh;
+  inline-size: 0;
+  visibility: hidden;
+}
+
+.pricing-responsive[data-pricing-motion] .pricing-intro h2 {
+  translate: 0 var(--pricing-responsive-mask, 0%);
+}
+
+.pricing-responsive[data-pricing-motion] .pricing-card {
+  translate: 0 var(--pricing-responsive-lift, 0px);
+}
+
+.pricing-responsive[data-pricing-motion] .pricing-responsive-first::after {
+  display: block;
+  block-size: var(--pricing-hold-distance);
+  content: '';
+}
+
+.pricing-responsive[data-pricing-motion] .pricing-card--group {
+  position: sticky;
+  top: var(--pricing-hold-top);
+}

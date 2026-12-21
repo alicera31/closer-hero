@@ -1,5 +1,24 @@
 .orbit-responsive {
+  --orbit-responsive-photo-scale: 1;
   overflow: clip;
+}
+
+@media (width < 38rem),
+  (pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem) {
+  .orbit-responsive {
+    --orbit-responsive-photo-scale: 1.2;
+  }
+
+  .orbit-responsive:not([data-orbit-responsive-active]) .orbit-gallery-photo {
+    scale: var(--orbit-responsive-photo-scale);
+  }
+}
+
+.orbit-responsive-viewport {
+  position: absolute;
+  block-size: 100svh;
+  inline-size: 0;
+  pointer-events: none;
 }
 
 .orbit-responsive[data-orbit-responsive-active] {
@@ -7,6 +26,7 @@
 }
 
 .orbit-responsive[data-orbit-responsive-active] .orbit-gallery {
+  inset-block-start: var(--orbit-responsive-lead, 0px);
   max-inline-size: 61rem;
   overflow: visible;
 }
@@ -43,7 +63,7 @@
 
 @media (orientation: landscape) and (max-height: 32rem) {
   .orbit-responsive[data-orbit-responsive-active] .orbit-gallery {
-    height: 100dvh;
+    height: 100svh;
   }
 
   .orbit-responsive[data-orbit-responsive-active] .orbit-gallery-copy {

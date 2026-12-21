@@ -130,6 +130,21 @@
   isolation: isolate;
 }
 
+/* Reserve room for the Moon's visible arc at maximum scale and vertical travel. */
+.saturn-gallery[data-saturn-cinematic-motion] .saturn-sky:first-child img {
+  object-position: center top;
+  transform-origin: center top;
+}
+
+.saturn-gallery[data-saturn-cinematic-motion='desktop']
+  .saturn-sky:first-child
+  img {
+  inline-size: calc(100% / 1.06);
+  block-size: calc(100% / 1.08);
+  margin-inline: auto;
+  object-fit: contain;
+}
+
 .saturn-gallery[data-saturn-motion] .saturn-track {
   display: flex;
   gap: calc((100cqw - var(--saturn-card-width)) / 2);

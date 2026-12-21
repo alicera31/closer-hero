@@ -22,9 +22,12 @@ type Card = Box & {
   mobile?: Box
 } & ({ src: string; alt: string } | { title: string; copy: string })
 
+export type PhotoMotion = 'parallax' | 'zoom'
+
 const trackWidth = 4560
 const mobilePhotoScale = 544 / 718
 const middleProgress = 1390 / 2730
+const photoTravel = { desktop: 3, tablet: 2.5, mobile: 2 }
 
 // Positions in the Desktop Figma gallery (1473:379).
 const cards: Card[] = [
@@ -126,15 +129,18 @@ const cards: Card[] = [
 export function InsideObservatory({
   layout,
   initialHoldViewportRatio,
+  photoMotion,
 }: {
   layout: 'desktop' | 'tablet' | 'mobile'
   initialHoldViewportRatio: number
+  photoMotion?: PhotoMotion
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLUListElement>(null)
   const desktop = layout === 'desktop'
   const mobile = layout === 'mobile'
+  const amplitude = photoTravel[layout]
 
   useLayoutEffect(() => {
     const section = sectionRef.current!
@@ -152,6 +158,13 @@ export function InsideObservatory({
     let distance = 0
     let holdDistance = 0
     let unit = 0
+    const photos = photoMotion
+      ? Array.from(
+          track.querySelectorAll<HTMLElement>('.inside-observatory-photo'),
+        )
+      : []
+    let photoPositions: { photo: HTMLElement; entry: number; span: number }[] =
+      []
 
     function update() {
       frame = 0
@@ -174,10 +187,24 @@ export function InsideObservatory({
           ? progress / middleProgress
           : (1 - progress) / (1 - middleProgress)
       const y = -3 * unit * (1 - Math.cos(Math.PI * phase))
+      const travel = distance * progress
       track.style.setProperty(
         '--inside-track-position',
-        `translate3d(${-distance * progress}px, ${y}px, 0)`,
+        `translate3d(${-travel}px, ${y}px, 0)`,
       )
+
+      for (const { photo, entry, span } of photoPositions) {
+        const crossing = Math.min(1, Math.max(0, (travel - entry) / span))
+        if (photoMotion === 'zoom') {
+          const eased = crossing * crossing * (3 - 2 * crossing)
+          photo.style.setProperty('--inside-photo-scale', `${1 + 0.2 * eased}`)
+        } else {
+          photo.style.setProperty(
+            '--inside-photo-shift',
+            `${(2 * crossing - 1) * amplitude}%`,
+          )
+        }
+      }
     }
 
     function scheduleUpdate() {
@@ -194,6 +221,23 @@ export function InsideObservatory({
         ? 0
         : Math.max(0, width + insets - stage.clientWidth)
       section.toggleAttribute('data-horizontal', distance > 0)
+      const stageWidth = stage.clientWidth
+      const trackLeft = track.offsetLeft
+      photoPositions =
+        distance > 0
+          ? photos.map((photo) => {
+              const left = trackLeft + photo.offsetLeft
+              const width = photo.offsetWidth
+              const entry = Math.max(0, left - stageWidth)
+              const exit = Math.min(distance, left + width)
+              const minimumSpan = photoMotion === 'parallax' ? width : 1
+              return {
+                photo,
+                entry,
+                span: Math.max(1, minimumSpan, exit - entry),
+              }
+            })
+          : []
       holdDistance =
         distance > 0 ? stage.clientHeight * initialHoldViewportRatio : 0
       section.style.setProperty(
@@ -217,13 +261,21 @@ export function InsideObservatory({
       staticLayout.removeEventListener('change', measure)
       window.removeEventListener('scroll', scheduleUpdate)
     }
-  }, [desktop, initialHoldViewportRatio, layout])
+  }, [amplitude, desktop, initialHoldViewportRatio, layout, photoMotion])
 
   return (
     <section
       ref={sectionRef}
       className="inside-observatory"
       data-inside-layout={desktop ? undefined : layout}
+      data-photo-motion={photoMotion}
+      style={
+        photoMotion === 'parallax'
+          ? ({
+              '--inside-photo-scale': 1.01 + (2 * amplitude) / 100,
+            } as CSSProperties)
+          : undefined
+      }
       aria-labelledby="inside-observatory-title"
     >
       <div ref={stageRef} className="inside-observatory-stage">

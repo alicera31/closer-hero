@@ -1,5 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useContext, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import {
+  createOrbitPace,
+  OrbitInteractiveContext,
+} from '../lib/orbitInteraction'
 import { orbitMotionV6 as motion } from '../lib/orbitMotionV6'
 import { OrbitGallery } from './OrbitGallery'
 import './OrbitMotionV6.css'
@@ -38,13 +42,14 @@ export function OrbitMotionV6({
   viewportHandoff?: ViewportHandoff
 }) {
   const preview = useRef<HTMLDivElement>(null)
+  const interactive = useContext(OrbitInteractiveContext)
 
   useLayoutEffect(() => {
     const host = preview.current!
     const stage = host.querySelector<HTMLElement>('.orbit-gallery')!
     const copy = stage.querySelector<HTMLElement>('.orbit-gallery-copy')!
     const photos = Array.from(
-      stage.querySelectorAll<HTMLImageElement>('.orbit-gallery-photo'),
+      stage.querySelectorAll<HTMLElement>('.orbit-gallery-photo'),
     )
     const media = gsap.matchMedia()
 
@@ -283,11 +288,13 @@ export function OrbitMotionV6({
         }
 
         let started = false
+        const orbitDelta = interactive ? createOrbitPace(stage) : null
         function tick(_time: number, deltaTime: number) {
           started ||= scrollDistance > 0
           if (!started) return
+          const angleDelta = orbitDelta?.(deltaTime) ?? deltaTime
           angle =
-            (angle + (turn * deltaTime) / (motion.revolutionSeconds * 1000)) %
+            (angle + (turn * angleDelta) / (motion.revolutionSeconds * 1000)) %
             turn
           renderOrbit(deltaTime)
         }
@@ -332,6 +339,7 @@ export function OrbitMotionV6({
   }, [
     firstPhotoEntrance,
     firstPhotoScrollEntrance,
+    interactive,
     scrollFromSection,
     viewportHandoff,
   ])

@@ -1,5 +1,19 @@
-import InsideObservatoryPreview from './InsideObservatoryPreview'
+import BookingPreview from './BookingPreview'
+import FooterPreview from './FooterPreview'
 
-export default function Home() {
-  return <InsideObservatoryPreview holdOpening extendOrbitExit responsive />
+export default function Home({
+  footerCinematic = false,
+}: {
+  footerCinematic?: boolean
+}) {
+  return (
+    <BookingPreview>
+      <FooterPreview
+        saturnCinematic="responsive"
+        orbitInteractive
+        photoMotion="zoom"
+        footerCinematic={footerCinematic}
+      />
+    </BookingPreview>
+  )
 }

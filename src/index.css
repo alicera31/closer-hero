@@ -2,6 +2,12 @@
 
 @font-face {
   font-family: 'Cabinet Grotesk';
+  src: url('./assets/fonts/CabinetGrotesk-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cabinet Grotesk';
   src: url('./assets/fonts/CabinetGrotesk-Medium.otf') format('opentype');
   font-weight: 500;
   font-display: swap;
@@ -15,6 +21,8 @@
 @theme {
   --font-sans: 'Cabinet Grotesk', sans-serif;
   --tracking-closer: -0.01em;
+  --text-section-heading-mobile: clamp(32px, calc(100vw * 40 / 390), 40px);
+  --text-section-heading-mobile--line-height: 0.9;
 }
 body {
   font-family: var(--font-sans);
@@ -22,6 +30,33 @@ body {
   color: white;
   letter-spacing: var(--tracking-closer);
 }
+
+@media (width < 38rem),
+  (pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem) {
+  .footer-v1-preview
+    :is(
+      #perspective-title,
+      #theo-title,
+      #orbit-gallery-title,
+      #inside-observatory-title,
+      #pricing-title
+    ) {
+    font-family: var(--font-sans);
+    font-size: var(--text-section-heading-mobile);
+    font-weight: 400;
+    line-height: var(--text-section-heading-mobile--line-height);
+    letter-spacing: var(--tracking-closer);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem) {
+  .footer-v1-preview {
+    --text-section-heading-mobile: 32px;
+  }
+}
+
 .hero {
   position: relative;
   isolation: isolate;
@@ -53,10 +88,12 @@ body {
   mix-blend-mode: overlay;
 }
 .hero-header {
+  --hero-header-padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px;
+  padding: var(--hero-header-padding);
+  padding-top: calc(var(--hero-header-padding) / 1.7);
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
@@ -77,15 +114,6 @@ body {
   height: 2px;
   width: 100%;
   background: currentColor;
-}
-#compact-menu:popover-open {
-  position: absolute;
-  inset: 52px 16px auto auto;
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-  background: black;
-  color: white;
 }
 .hero-content {
   padding: 0 16px 9.48dvh;
@@ -142,16 +170,15 @@ body {
 }
 @media (min-width: 64rem) {
   .hero-header {
+    --hero-header-padding: 40px;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    padding: 40px;
   }
   .desktop-links {
     display: flex;
     gap: clamp(20px, 2.5vw, 40px);
   }
-  .menu-toggle,
-  #compact-menu:popover-open {
+  .menu-toggle {
     display: none;
   }
   .hero-content {
@@ -384,19 +411,16 @@ body {
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 69rem),
   (pointer: coarse) and (orientation: landscape) and (max-height: 32rem) and (max-width: 63.999rem) {
   .hero[data-responsive-preview] .hero-header {
+    --hero-header-padding: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px;
   }
   .hero[data-responsive-preview] .desktop-links {
     display: none;
   }
   .hero[data-responsive-preview] .menu-toggle {
     display: flex;
-  }
-  .hero[data-responsive-preview] #compact-menu:popover-open {
-    display: grid;
   }
   .hero[data-responsive-preview] .hero-media video {
     object-fit: cover;

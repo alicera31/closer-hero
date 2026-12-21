@@ -84,7 +84,19 @@ export default function OrbitIntegratedPreview({
         hero={hero}
         desktopOverlap={desktopSaturnOverlap}
       />
-      <div className="orbit-integrated" ref={orbit}>
+      <div
+        id="experience"
+        tabIndex={-1}
+        role="region"
+        aria-labelledby="orbit-gallery-title"
+        className="orbit-integrated"
+        ref={orbit}
+      >
+        <span
+          className="orbit-navigation-stop"
+          data-navigation-stop
+          aria-hidden="true"
+        />
         {!sharpHandoff && (
           <div className="orbit-jupiter-transition" aria-hidden="true" />
         )}

@@ -21,7 +21,9 @@ export function AstronomerV2({
     <div className="theo-v2" ref={scene}>
       <section
         id="astronomer"
+        tabIndex={-1}
         className="theo-scene"
+        data-theo-settle={saturnHandoff || undefined}
         aria-labelledby="theo-title"
       >
         <div className="theo-stage">

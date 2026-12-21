@@ -1,8 +1,9 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { useContext, useState, type ReactNode, type Ref } from 'react'
 import { HeroHeader } from '../components/HeroHeader'
 import observatoryVideo from '../assets/media/observatory.mp4'
 import wideVideo from '../assets/media/observatory-wide.mp4'
 import widePoster from '../assets/media/observatory-wide-poster.jpg'
+import { BookingPreviewContext } from '../lib/bookingPreview'
 
 export function HeroScene({
   introRef,
@@ -15,6 +16,7 @@ export function HeroScene({
   videoV2?: boolean
   children?: ReactNode
 }) {
+  const openBooking = useContext(BookingPreviewContext)
   const [desktop] = useState(() => matchMedia('(min-width: 64rem)').matches)
   const requestedVideo = new URLSearchParams(window.location.search).get(
     'video',
@@ -35,6 +37,7 @@ export function HeroScene({
       data-hero-video={useWideVideo ? 'wide' : undefined}
       data-hero-v2={videoV2 ? 'true' : undefined}
       id="observatory"
+      tabIndex={-1}
       className="hero"
     >
       <div className="hero-media" aria-hidden="true">
@@ -58,9 +61,20 @@ export function HeroScene({
           </span>{' '}
           <span className="block">exploring lunar craters.</span>
         </h1>
-        <a className="evening-link" href="#plan-your-evening">
-          Plan your evening
-        </a>
+        {openBooking ? (
+          <button
+            className="evening-link"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => openBooking(event.currentTarget)}
+          >
+            Plan your evening
+          </button>
+        ) : (
+          <a className="evening-link" href="#plan-your-evening">
+            Plan your evening
+          </a>
+        )}
       </div>
     </main>
   )

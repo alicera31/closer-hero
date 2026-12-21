@@ -93,7 +93,6 @@ export function Perspective() {
   return (
     <section
       className="perspective"
-      id="discover"
       aria-labelledby="perspective-title"
       ref={section}
     >

@@ -15,6 +15,7 @@ export function Astronomer() {
     <div className="astronomer-scene" ref={scene}>
       <section
         id="astronomer"
+        tabIndex={-1}
         className="astronomer bg-black text-white"
         aria-labelledby="astronomer-title"
       >
