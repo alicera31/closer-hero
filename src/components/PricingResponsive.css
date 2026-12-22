@@ -53,8 +53,9 @@
 }
 
 .pricing-responsive .pricing-card--pair {
-  background: #000 url('../assets/pricing/eclipse-tablet.png') right bottom /
-    max(100%, 712px) calc(100% - 12px) no-repeat;
+  background: #000
+    var(--pricing-eclipse, url('../assets/pricing/eclipse-tablet.png')) right
+    bottom / max(100%, 712px) calc(100% - 12px) no-repeat;
 }
 
 .pricing-responsive[data-pricing-layout='tablet'] .pricing-card--pair li span {
@@ -156,8 +157,8 @@
   padding: 29px 0 26px;
   background:
     linear-gradient(#ffffff0d, #ffffff0d) top / 100% calc(100% - 4px) no-repeat,
-    #0d0d0d url('../assets/pricing/eclipse-mobile.png') center / 100% 100%
-      no-repeat;
+    #0d0d0d var(--pricing-eclipse, url('../assets/pricing/eclipse-mobile.png'))
+      center / 100% 100% no-repeat;
 }
 
 .pricing-responsive[data-pricing-layout='mobile']

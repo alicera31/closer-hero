@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { requestHeroPlayback } from './heroPlayback'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { vectorIntroTiming as t } from './vectorIntroTiming'
@@ -55,7 +56,9 @@ export function useVectorIntro() {
       const position = get('.intro-position')
       const svg = get<SVGSVGElement>('.intro-svg')
       const ring = get<SVGEllipseElement>('.intro-ring')
-      const wordPaths = [...hero.querySelectorAll<SVGPathElement>('.intro-word path')]
+      const wordPaths = [
+        ...hero.querySelectorAll<SVGPathElement>('.intro-word path'),
+      ]
       // The first fifth of the letters appear during the shortened first phase.
       const firstCount = Math.max(1, Math.round(wordPaths.length * 0.22))
       const firstWord = wordPaths.slice(0, firstCount)
@@ -92,7 +95,7 @@ export function useVectorIntro() {
           (split!.lines.length - 1) * t.lineInterval +
           t.buttonDelayAfterLastLineStart
         const playVideo = () => {
-          void video.play().catch(() => {})
+          requestHeroPlayback(video)
         }
 
         // Ring: a single continuous dash whose visible length grows from a dot

@@ -4,6 +4,7 @@ import { mobileLayout } from '../lib/mobileLayout'
 import {
   createOrbitPace,
   OrbitInteractiveContext,
+  tickVisibleOrbit,
 } from '../lib/orbitInteraction'
 import { orbitMotionV6 as motion } from '../lib/orbitMotionV6'
 import { OrbitGallery } from './OrbitGallery'
@@ -176,16 +177,11 @@ export function OrbitMotionResponsive() {
         resize.observe(stage)
         resize.observe(copy)
         resize.observe(viewportGuide)
-        const visibility = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting) gsap.ticker.add(tick)
-          else gsap.ticker.remove(tick)
-        })
-        visibility.observe(host)
+        const stopTicks = tickVisibleOrbit(host, (delta) => tick(0, delta))
 
         return () => {
           resize.disconnect()
-          visibility.disconnect()
-          gsap.ticker.remove(tick)
+          stopTicks()
           delete host.dataset.orbitResponsiveActive
           host.style.removeProperty('--orbit-responsive-height')
           host.style.removeProperty('--orbit-responsive-gap-difference')

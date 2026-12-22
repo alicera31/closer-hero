@@ -7,6 +7,7 @@ import {
 } from 'react'
 import compactMark from '../assets/brand/compact.svg'
 import desktopMark from '../assets/brand/desktop.svg'
+import { prepareSectionMedia } from '../lib/sectionMedia'
 import './HeroHeader.css'
 
 const links = [
@@ -31,10 +32,21 @@ function NavigationLinks({
   onSelect: LinkClick
 }) {
   return items.map(([label, section]) => (
-    <a key={section} href={`#${section}`} onClick={onSelect}>
+    <a
+      key={section}
+      href={`#${section}`}
+      onClick={onSelect}
+      onFocus={warmDestination}
+      onPointerDown={warmDestination}
+    >
       {label}
     </a>
   ))
+}
+
+function warmDestination(event: { currentTarget: HTMLAnchorElement }) {
+  const section = document.getElementById(event.currentTarget.hash.slice(1))
+  if (section) void prepareSectionMedia(section)
 }
 
 function findSection(event: MouseEvent<HTMLAnchorElement>) {
@@ -101,18 +113,6 @@ function scrollToSection(section: HTMLElement, behavior: ScrollBehavior) {
   })
 }
 
-function navigate(event: MouseEvent<HTMLAnchorElement>) {
-  const section = findSection(event)
-  if (!section) return
-  event.preventDefault()
-  updateSectionHash(section)
-  focusSection(section, event.detail > 0)
-  scrollToSection(
-    section,
-    matchMedia(reducedMotion).matches ? 'instant' : 'smooth',
-  )
-}
-
 function wrapMenuFocus(event: KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== 'Tab') return
   const controls = event.currentTarget.querySelectorAll<HTMLElement>(
@@ -136,7 +136,35 @@ export function HeroHeader() {
   const fade = useRef<Animation>(null)
   const revealFrame = useRef(0)
   const closing = useRef(false)
+  const navigation = useRef(0)
   const [open, setOpen] = useState(false)
+
+  function navigate(event: MouseEvent<HTMLAnchorElement>) {
+    const selected = findSection(event)
+    if (!selected) return
+    event.preventDefault()
+    const sectionId = selected.id
+    const request = ++navigation.current
+    const fromPointer = event.detail > 0
+
+    function arrive() {
+      const section = document.getElementById(sectionId)
+      if (request !== navigation.current || !section) return
+      const media = prepareSectionMedia(section)
+      if (media) {
+        void media.then(arrive)
+        return
+      }
+      updateSectionHash(section)
+      focusSection(section, fromPointer)
+      scrollToSection(
+        section,
+        matchMedia(reducedMotion).matches ? 'instant' : 'smooth',
+      )
+    }
+
+    arrive()
+  }
 
   function unlockScroll() {
     const position = lockedAt.current
@@ -150,6 +178,7 @@ export function HeroHeader() {
   function openMenu(event: MouseEvent<HTMLButtonElement>) {
     const dialog = menu.current!
     if (dialog.open) return
+    navigation.current++
     closePressedWithPointer.current = false
     const root = document.documentElement
     // Stop an in-flight smooth scroll without moving the document or its pins.
@@ -174,8 +203,19 @@ export function HeroHeader() {
   function closeMenu(section?: HTMLElement, fromPointer = false) {
     const dialog = menu.current!
     if (!dialog.open || closing.current) return
-    closing.current = true
+    const request = ++navigation.current
     const sectionId = section?.id
+    const media = section ? prepareSectionMedia(section) : undefined
+    if (media) {
+      void media.then(() => {
+        if (request !== navigation.current || !dialog.open) return
+        const destination = sectionId && document.getElementById(sectionId)
+        closeMenu(destination || undefined, fromPointer)
+      })
+      return
+    }
+
+    closing.current = true
     let positionedUnderMenu = false
 
     function finish() {
@@ -378,6 +418,8 @@ export function HeroHeader() {
             className="compact-menu-evening"
             href="#plan-your-evening"
             onClick={selectFromMenu}
+            onFocus={warmDestination}
+            onPointerDown={warmDestination}
           >
             Plan your evening
           </a>

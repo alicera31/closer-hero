@@ -62,8 +62,8 @@
 }
 
 .pricing-card--pair {
-  background: #000 url('../assets/pricing/eclipse.png') center / 100% 100%
-    no-repeat;
+  background: #000 var(--pricing-eclipse, url('../assets/pricing/eclipse.png'))
+    center / 100% 100% no-repeat;
 }
 
 .pricing-card h3 {
@@ -289,7 +289,10 @@
 }
 
 .pricing[data-pricing-version='v2'] .pricing-card--pair {
-  background-image: url('../assets/pricing/eclipse-v2.png');
+  background-image: var(
+    --pricing-eclipse,
+    url('../assets/pricing/eclipse-v2.png')
+  );
   background-position: center bottom;
   background-size: 100% calc(100% - 11 * var(--pricing-unit));
 }

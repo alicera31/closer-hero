@@ -94,3 +94,13 @@
   .saturn-handoff {
   display: none;
 }
+
+.inside-observatory-photo:has(img[data-section-src]:not([data-media-ready])),
+.orbit-gallery-photo[data-section-src]:not([data-media-ready]),
+.orbit-gallery-photo:has(img[data-section-src]:not([data-media-ready])) {
+  visibility: hidden;
+}
+
+[data-deferred-media]:is(.pricing, .pricing-responsive) {
+  --pricing-eclipse: none;
+}

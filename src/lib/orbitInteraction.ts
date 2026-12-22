@@ -20,3 +20,50 @@ export function createOrbitPace(stage: HTMLElement) {
     return delta * pace.speed
   }
 }
+
+export function tickVisibleOrbit(
+  host: HTMLElement,
+  rotate: (delta: number) => void,
+) {
+  const rampDuration = 380
+  let inView = false
+  let visited = false
+  let running = false
+  let elapsed = rampDuration
+
+  function tick(_time: number, delta: number) {
+    const frameDelta = Math.min(delta, 50)
+    const progress = elapsed / rampDuration
+    rotate((frameDelta * (1 - Math.cos(Math.PI * progress))) / 2)
+    elapsed = Math.min(rampDuration, elapsed + frameDelta)
+  }
+
+  function update() {
+    const visible = inView && !document.hidden
+    if (visible === running) return
+    running = visible
+    if (running) {
+      elapsed = visited ? 0 : rampDuration
+      visited = true
+      gsap.ticker.add(tick)
+    } else {
+      gsap.ticker.remove(tick)
+    }
+  }
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      inView = entry.intersectionRatio > 0
+      update()
+    },
+    { threshold: [0, 0.000001] },
+  )
+  observer.observe(host)
+  document.addEventListener('visibilitychange', update)
+
+  return () => {
+    observer.disconnect()
+    document.removeEventListener('visibilitychange', update)
+    gsap.ticker.remove(tick)
+  }
+}

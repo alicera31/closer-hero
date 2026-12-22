@@ -1,9 +1,33 @@
-import { useContext, useState, type ReactNode, type Ref } from 'react'
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { HeroHeader } from '../components/HeroHeader'
-import observatoryVideo from '../assets/media/observatory.mp4'
+import observatoryVideo from '../assets/media/observatory-faststart.mp4'
+import observatoryPoster from '../assets/media/observatory-poster.jpg'
 import wideVideo from '../assets/media/observatory-wide.mp4'
 import widePoster from '../assets/media/observatory-wide-poster.jpg'
 import { BookingPreviewContext } from '../lib/bookingPreview'
+import { HeroVideoSources, observeHeroPlayback } from '../lib/heroPlayback'
+
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+const touchTabletQuery =
+  '(width <= 86rem) and (pointer: coarse) and (hover: none)'
+
+function subscribeToMotionPreference(onChange: () => void) {
+  const query = matchMedia(reducedMotionQuery)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+function prefersReducedMotion() {
+  return matchMedia(reducedMotionQuery).matches
+}
 
 export function HeroScene({
   introRef,
@@ -17,12 +41,32 @@ export function HeroScene({
   children?: ReactNode
 }) {
   const openBooking = useContext(BookingPreviewContext)
-  const [desktop] = useState(() => matchMedia('(min-width: 64rem)').matches)
+  const videoSources = useContext(HeroVideoSources)
+  const [desktop] = useState(
+    () =>
+      matchMedia('(min-width: 64rem)').matches &&
+      !(videoSources && matchMedia(touchTabletQuery).matches),
+  )
   const requestedVideo = new URLSearchParams(window.location.search).get(
     'video',
   )
   const useWideVideo = desktop && requestedVideo !== 'old'
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotionPreference,
+    prefersReducedMotion,
+  )
+  const video = useRef<HTMLVideoElement>(null)
+
+  useLayoutEffect(() => {
+    const element = video.current
+    if (!element) return
+    if (reducedMotion) {
+      // Release the selected resource when switching to the static poster.
+      if (element.currentSrc) element.load()
+      return
+    }
+    return observeHeroPlayback(element, element.closest('main')!, !introRef)
+  }, [introRef, reducedMotion])
 
   return (
     <main
@@ -42,13 +86,25 @@ export function HeroScene({
     >
       <div className="hero-media" aria-hidden="true">
         <video
-          preload="auto"
-          autoPlay={!introRef && !reducedMotion}
+          ref={video}
+          preload={reducedMotion ? 'none' : 'auto'}
           muted
           loop
           playsInline
-          src={useWideVideo ? wideVideo : observatoryVideo}
-          poster={useWideVideo ? widePoster : undefined}
+          src={
+            reducedMotion
+              ? undefined
+              : useWideVideo
+                ? (videoSources?.wide ?? wideVideo)
+                : (videoSources?.compact ?? observatoryVideo)
+          }
+          poster={
+            useWideVideo
+              ? widePoster
+              : reducedMotion
+                ? observatoryPoster
+                : undefined
+          }
         />
       </div>
       {children}

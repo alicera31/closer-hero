@@ -1,4 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
+import eclipseMobile from '../assets/pricing/eclipse-mobile.png'
+import eclipseTablet from '../assets/pricing/eclipse-tablet.png'
+import { useSectionMedia } from '../lib/sectionMedia'
 import { PricingCard } from './Pricing'
 import './PricingResponsive.css'
 
@@ -14,6 +17,10 @@ export function PricingResponsive({ layout }: { layout: 'tablet' | 'mobile' }) {
   const titleRef = useRef<HTMLDivElement>(null)
   const firstRef = useRef<HTMLDivElement>(null)
   const secondRef = useRef<HTMLDivElement>(null)
+  const deferBackground = useSectionMedia(
+    sectionRef,
+    mobile ? eclipseMobile : eclipseTablet,
+  )
 
   useLayoutEffect(() => {
     const section = sectionRef.current!
@@ -109,6 +116,7 @@ export function PricingResponsive({ layout }: { layout: 'tablet' | 'mobile' }) {
       id="pricing"
       tabIndex={-1}
       className="pricing-responsive"
+      data-deferred-media={deferBackground || undefined}
       data-pricing-layout={layout}
       aria-labelledby="pricing-title"
     >

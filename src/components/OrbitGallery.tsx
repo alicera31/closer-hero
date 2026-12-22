@@ -7,13 +7,20 @@ import {
   useState,
 } from 'react'
 import group from '../assets/orbit/photo-01.png'
+import groupWebp from '../assets/orbit/photo-01.webp'
 import terrace from '../assets/orbit/photo-02.png'
+import terraceWebp from '../assets/orbit/photo-02.webp'
 import hands from '../assets/orbit/photo-03.png'
+import handsWebp from '../assets/orbit/photo-03.webp'
 import walkway from '../assets/orbit/photo-04.png'
+import walkwayWebp from '../assets/orbit/photo-04.webp'
 import skyChart from '../assets/orbit/photo-05.png'
+import skyChartWebp from '../assets/orbit/photo-05.webp'
 import telescope from '../assets/orbit/photo-06.png'
+import telescopeWebp from '../assets/orbit/photo-06.webp'
 import { mobileLayout } from '../lib/mobileLayout'
 import { OrbitInteractiveContext } from '../lib/orbitInteraction'
+import { DeferredSectionMedia, useSectionMedia } from '../lib/sectionMedia'
 import './OrbitGallery.css'
 
 // The six static image frames in Figma, in desktop, tablet and mobile order.
@@ -30,9 +37,15 @@ type PhotoSelection = {
   source: 'hover' | 'touch' | 'keyboard'
 }
 
-const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
+const photos: {
+  src: string
+  webp: string
+  alt: string
+  frames: Record<Layout, Frame>
+}[] = [
   {
     src: group,
+    webp: groupWebp,
     alt: 'The astronomer points out the night sky to two guests',
     frames: {
       desktop: [828, 94, 264, 192],
@@ -42,6 +55,7 @@ const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
   },
   {
     src: terrace,
+    webp: terraceWebp,
     alt: 'A guest looks out at the Milky Way from the terrace',
     frames: {
       desktop: [1322, 286, 196, 269],
@@ -51,6 +65,7 @@ const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
   },
   {
     src: hands,
+    webp: handsWebp,
     alt: 'Hands adjust the telescope',
     frames: {
       desktop: [1168, 696, 252, 185],
@@ -60,6 +75,7 @@ const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
   },
   {
     src: walkway,
+    webp: walkwayWebp,
     alt: 'Two guests walk toward the observatory dome',
     frames: {
       desktop: [793, 768, 214, 225],
@@ -69,6 +85,7 @@ const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
   },
   {
     src: skyChart,
+    webp: skyChartWebp,
     alt: 'The astronomer and guests study a star chart',
     frames: {
       desktop: [440, 659, 223, 222],
@@ -78,6 +95,7 @@ const photos: { src: string; alt: string; frames: Record<Layout, Frame> }[] = [
   },
   {
     src: telescope,
+    webp: telescopeWebp,
     alt: 'A guest looks through the telescope',
     frames: {
       desktop: [440, 230, 184, 242],
@@ -107,7 +125,9 @@ export function OrbitGallery({
   motionPreview?: boolean
 }) {
   const interactive = useContext(OrbitInteractiveContext)
+  const optimized = useContext(DeferredSectionMedia)
   const stage = useRef<HTMLDivElement>(null)
+  const deferPhotos = useSectionMedia(stage)
   const active = useRef<PhotoSelection | null>(null)
   const pressedWith = useRef('')
   const [selection, setSelection] = useState<PhotoSelection | null>(null)
@@ -341,6 +361,7 @@ export function OrbitGallery({
       <div
         ref={stage}
         className="orbit-gallery"
+        data-deferred-media={deferPhotos || undefined}
         data-orbit-interactive={interactive || undefined}
         data-orbit-paused={Boolean(selection) || undefined}
       >
@@ -356,14 +377,16 @@ export function OrbitGallery({
             See the sky differently.
           </p>
         </div>
-        {visiblePhotos.map(({ src, alt, frames }) => {
+        {visiblePhotos.map(({ src: png, webp, alt, frames }) => {
+          const src = optimized ? webp : png
           const style = photoStyle(frames)
           if (!interactive) {
             return (
               <img
                 key={src}
                 className="orbit-gallery-photo"
-                src={src}
+                src={deferPhotos ? undefined : src}
+                data-section-src={deferPhotos ? src : undefined}
                 alt={alt}
                 style={style}
               />
@@ -413,7 +436,11 @@ export function OrbitGallery({
                 if (active.current?.source === 'keyboard') select(null)
               }}
             >
-              <img src={src} alt="" />
+              <img
+                src={deferPhotos ? undefined : src}
+                data-section-src={deferPhotos ? src : undefined}
+                alt=""
+              />
             </button>
           )
         })}

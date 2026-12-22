@@ -1,3 +1,6 @@
+import { useContext } from 'react'
+import { DeferredSectionMedia } from '../lib/sectionMedia'
+import portraitWebp from '../assets/theo/portrait.webp'
 import portrait from '../assets/theo/portrait.png'
 import desktopQuote from '../assets/theo/quote-desktop.svg'
 import tabletQuote from '../assets/theo/quote-tablet.svg'
@@ -15,6 +18,7 @@ export function AstronomerV2({
   saturnHandoff?: boolean
   showStars?: boolean
 }) {
+  const optimized = useContext(DeferredSectionMedia)
   const scene = useAstronomerScrollV2(desktopParallax, saturnHandoff, showStars)
 
   return (
@@ -36,7 +40,7 @@ export function AstronomerV2({
               <div className="theo-crop">
                 <div className="theo-image">
                   <img
-                    src={portrait}
+                    src={optimized ? portraitWebp : portrait}
                     width="1086"
                     height="1448"
                     alt="Theo Hale"

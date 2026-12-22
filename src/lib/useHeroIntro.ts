@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { requestHeroPlayback } from './heroPlayback'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { authorFrame, introTiming as t } from './introTiming'
@@ -73,7 +74,7 @@ export function useHeroIntro() {
           (split!.lines.length - 1) * t.lineInterval +
           t.buttonDelayAfterLastLineStart
         const playVideo = () => {
-          void video.play().catch(() => {})
+          requestHeroPlayback(video)
         }
         const sequence = { progress: 0 }
         let currentFrame = -1

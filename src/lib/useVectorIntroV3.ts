@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { requestHeroPlayback } from './heroPlayback'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { vectorIntroTimingV3 as t } from './vectorIntroTimingV3'
@@ -149,7 +150,7 @@ export function useVectorIntroV3(
         // Keep the handoff fade at the same on-screen duration at either pace.
         const markFade = 0.12 * pace
         const playVideo = () => {
-          void video.play().catch(() => {})
+          requestHeroPlayback(video)
         }
 
         const intro = gsap.timeline(

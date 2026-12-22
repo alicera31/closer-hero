@@ -3,7 +3,10 @@ import pairLeft from '../assets/pricing/moon-pair-left.png'
 import pairRight from '../assets/pricing/moon-pair-right.png'
 import groupLeft from '../assets/pricing/moon-group-left.png'
 import groupRight from '../assets/pricing/moon-group-right.png'
+import eclipse from '../assets/pricing/eclipse.png'
+import eclipseV2 from '../assets/pricing/eclipse-v2.png'
 import { BookingPreviewContext } from '../lib/bookingPreview'
+import { useSectionMedia } from '../lib/sectionMedia'
 import './Pricing.css'
 
 const commonFeatures = [
@@ -120,6 +123,10 @@ export function PricingCard({
 export function Pricing({ version }: { version: 'v1' | 'v2' }) {
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const deferBackground = useSectionMedia(
+    sectionRef,
+    version === 'v2' ? eclipseV2 : eclipse,
+  )
 
   useLayoutEffect(() => {
     const section = sectionRef.current!
@@ -239,6 +246,7 @@ export function Pricing({ version }: { version: 'v1' | 'v2' }) {
       id="pricing"
       tabIndex={-1}
       className="pricing"
+      data-deferred-media={deferBackground || undefined}
       data-pricing-version={version}
       aria-labelledby="pricing-title"
     >

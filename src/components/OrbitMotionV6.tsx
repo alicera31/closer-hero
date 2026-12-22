@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import {
   createOrbitPace,
   OrbitInteractiveContext,
+  tickVisibleOrbit,
 } from '../lib/orbitInteraction'
 import { orbitMotionV6 as motion } from '../lib/orbitMotionV6'
 import { OrbitGallery } from './OrbitGallery'
@@ -311,7 +312,10 @@ export function OrbitMotionV6({
         resize.observe(copy)
         window.addEventListener('resize', refresh)
         window.addEventListener('scroll', updateRise, { passive: true })
-        gsap.ticker.add(tick)
+        const stopVisibleTicks = interactive
+          ? tickVisibleOrbit(host, (delta) => tick(0, delta))
+          : undefined
+        if (!interactive) gsap.ticker.add(tick)
         let active = true
         void document.fonts.ready.then(() => {
           if (active) refresh()
@@ -322,6 +326,7 @@ export function OrbitMotionV6({
           resize.disconnect()
           window.removeEventListener('resize', refresh)
           window.removeEventListener('scroll', updateRise)
+          stopVisibleTicks?.()
           gsap.ticker.remove(tick)
           delete host.dataset.orbitV6Active
           host.style.removeProperty('--orbit-v6-lead')

@@ -7,6 +7,7 @@ import interior from '../assets/inside-observatory/interior.webp'
 import optics from '../assets/inside-observatory/optics.webp'
 import structure from '../assets/inside-observatory/structure.webp'
 import telescope from '../assets/inside-observatory/telescope.webp'
+import { useSectionMedia } from '../lib/sectionMedia'
 import './InsideObservatory.css'
 import './InsideObservatoryResponsive.css'
 
@@ -138,6 +139,7 @@ export function InsideObservatory({
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLUListElement>(null)
+  const deferPhotos = useSectionMedia(sectionRef)
   const desktop = layout === 'desktop'
   const mobile = layout === 'mobile'
   const amplitude = photoTravel[layout]
@@ -158,6 +160,8 @@ export function InsideObservatory({
     let distance = 0
     let holdDistance = 0
     let unit = 0
+    let stageWidth = 0
+    let lastProgress: number | undefined
     const photos = photoMotion
       ? Array.from(
           track.querySelectorAll<HTMLElement>('.inside-observatory-photo'),
@@ -168,19 +172,23 @@ export function InsideObservatory({
 
     function update() {
       frame = 0
-      const top = section.getBoundingClientRect().top
-      const logo = mark?.getBoundingClientRect()
-      section.toggleAttribute(
-        'data-dark-header',
-        stage.clientWidth > 0 && top <= (logo ? logo.top + logo.height / 2 : 0),
-      )
+      const { top, bottom } = section.getBoundingClientRect()
+      const visible = bottom > 0 && top < window.innerHeight
+      const logo = visible ? mark?.getBoundingClientRect() : undefined
+      const darkHeader =
+        stageWidth > 0 && top <= (logo ? logo.top + logo.height / 2 : 0)
+      if (section.hasAttribute('data-dark-header') !== darkHeader) {
+        section.toggleAttribute('data-dark-header', darkHeader)
+      }
 
-      if (!distance) return
+      if (!visible || !distance) return
 
       const progress = Math.min(
         1,
         Math.max(0, (-top - holdDistance) / distance),
       )
+      if (progress === lastProgress) return
+      lastProgress = progress
       // The middle storyboard frame lifts the track by six design pixels.
       const phase =
         progress <= middleProgress
@@ -217,11 +225,11 @@ export function InsideObservatory({
       unit = width / trackWidth
       // Desktop uses the storyboard insets. Tablet and Mobile use 16 px at both edges.
       const insets = desktop ? 90 * unit : 32
+      stageWidth = stage.clientWidth
       distance = staticLayout.matches
         ? 0
-        : Math.max(0, width + insets - stage.clientWidth)
+        : Math.max(0, width + insets - stageWidth)
       section.toggleAttribute('data-horizontal', distance > 0)
-      const stageWidth = stage.clientWidth
       const trackLeft = track.offsetLeft
       photoPositions =
         distance > 0
@@ -245,6 +253,7 @@ export function InsideObservatory({
         `${holdDistance + distance}px`,
       )
       if (frame) cancelAnimationFrame(frame)
+      lastProgress = undefined
       update()
     }
 
@@ -267,6 +276,7 @@ export function InsideObservatory({
     <section
       ref={sectionRef}
       className="inside-observatory"
+      data-deferred-media={deferPhotos || undefined}
       data-inside-layout={desktop ? undefined : layout}
       data-photo-motion={photoMotion}
       style={
@@ -313,7 +323,8 @@ export function InsideObservatory({
                 style={position}
               >
                 <img
-                  src={card.src}
+                  src={deferPhotos ? undefined : card.src}
+                  data-section-src={deferPhotos ? card.src : undefined}
                   alt={card.alt}
                   width={card.width}
                   height={card.height}
