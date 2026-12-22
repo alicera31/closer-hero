@@ -21,7 +21,9 @@ export function OrbitMotionV5() {
     const photos = Array.from(
       stage.querySelectorAll<HTMLImageElement>('.orbit-gallery-photo'),
     )
-    const title = copy.querySelector('h1')!
+    const title = copy.querySelector<HTMLHeadingElement>(
+      '#orbit-gallery-title',
+    )!
     const subtitle = copy.querySelector('p')!
     const media = gsap.matchMedia()
 

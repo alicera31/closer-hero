@@ -68,6 +68,7 @@ export function useVectorIntroV3(
     let context: gsap.Context | undefined
     let split: SplitText | undefined
     let generation = 0
+    let introBounds: DOMRect | undefined
 
     function clear() {
       context?.revert()
@@ -90,6 +91,7 @@ export function useVectorIntroV3(
       clear()
       header.inert = content.inert = true
       const bounds = hero.getBoundingClientRect()
+      introBounds = bounds
       const target = mark.getBoundingClientRect()
       const art = get('.intro-art')
       const position = get('.intro-position')
@@ -301,7 +303,11 @@ export function useVectorIntroV3(
     }
 
     const resize = new ResizeObserver(() => {
-      if (timeline && hero.dataset.intro === 'playing') build(timeline.time())
+      if (!timeline || hero.dataset.intro !== 'playing') return
+      const { width, height } = hero.getBoundingClientRect()
+      // The observer also reports the initial size without a resize.
+      if (width === introBounds?.width && height === introBounds.height) return
+      build(timeline.time())
     })
     resize.observe(hero)
     const replay = (event: KeyboardEvent) => {

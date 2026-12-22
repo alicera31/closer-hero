@@ -18,18 +18,21 @@ type SceneImage = { desktop: string; tablet?: string; mobile?: string }
 const defaultCoordinates = 'RA 19h 06m 34s · DEC −26° 02′ 51″'
 const scenes: {
   name: string
+  portraitAlt: string
   sky: SceneImage
   portrait: SceneImage
   coordinates: string
 }[] = [
   {
     name: 'The Moon',
+    portraitAlt: 'Craters on the Moon’s surface',
     sky: { desktop: moonSky },
     portrait: { desktop: moonCard },
     coordinates: defaultCoordinates,
   },
   {
     name: 'Saturn',
+    portraitAlt: 'Saturn and its rings',
     sky: {
       desktop: saturnSky,
       tablet: saturnSkyTablet,
@@ -44,12 +47,14 @@ const scenes: {
   },
   {
     name: 'Mars',
+    portraitAlt: 'The reddish disk of Mars',
     sky: { desktop: marsSky },
     portrait: { desktop: marsCard },
     coordinates: defaultCoordinates,
   },
   {
     name: 'Jupiter',
+    portraitAlt: 'Cloud bands across Jupiter',
     sky: { desktop: jupiterSky },
     portrait: { desktop: jupiterCard },
     coordinates: defaultCoordinates,
@@ -59,9 +64,11 @@ const scenes: {
 function GalleryImage({
   image,
   className,
+  alt = '',
 }: {
   image: SceneImage
   className: string
+  alt?: string
 }) {
   return (
     <picture className={className}>
@@ -69,7 +76,7 @@ function GalleryImage({
       {image.tablet && (
         <source media="(42rem <= width < 75rem)" srcSet={image.tablet} />
       )}
-      <img src={image.desktop} alt="" decoding="async" loading="lazy" />
+      <img src={image.desktop} alt={alt} decoding="async" loading="lazy" />
     </picture>
   )
 }
@@ -109,12 +116,13 @@ export function SaturnGallery({
         </div>
         <div className="saturn-handoff" aria-hidden="true" />
         <ol className="saturn-track">
-          {scenes.map(({ name, portrait, coordinates }) => (
+          {scenes.map(({ name, portrait, portraitAlt, coordinates }) => (
             <li key={name} className="saturn-slide">
               <article className="saturn-card">
                 <h3>{name}</h3>
                 <GalleryImage
                   image={portrait}
+                  alt={portraitAlt}
                   className="saturn-card-picture"
                 />
                 <div className="saturn-card-details">

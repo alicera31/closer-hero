@@ -113,6 +113,7 @@ export default function App() {
 
   if (
     path === '' ||
+    path === '/index.html' ||
     path === '/preview/booking-v1' ||
     path === '/preview/footer-cinematic-v1'
   ) {

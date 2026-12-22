@@ -15,9 +15,11 @@ function subscribe(listener: () => void) {
 const adaptiveOrbit = <OrbitMotionResponsive />
 
 export default function OrbitResponsivePreview({
+  embeddedHero = false,
   sharpHandoff = false,
   desktopSaturnOverlap = false,
 }: {
+  embeddedHero?: boolean
   sharpHandoff?: boolean
   desktopSaturnOverlap?: boolean
 }) {
@@ -31,7 +33,7 @@ export default function OrbitResponsivePreview({
       desktopHandoff
       framedEnding
       perspectiveV3
-      hero={<PublishedHero introVariant="fast-v5" />}
+      hero={<PublishedHero embedded={embeddedHero} introVariant="fast-v5" />}
       orbitScene={responsive ? adaptiveOrbit : undefined}
       sharpHandoff={responsive && sharpHandoff}
       desktopSaturnOverlap={!responsive && desktopSaturnOverlap}

@@ -31,11 +31,13 @@ function prefersReducedMotion() {
 
 export function HeroScene({
   introRef,
+  embedded = false,
   responsive = false,
   videoV2 = false,
   children,
 }: {
   responsive?: boolean
+  embedded?: boolean
   introRef?: Ref<HTMLElement>
   videoV2?: boolean
   children?: ReactNode
@@ -55,6 +57,7 @@ export function HeroScene({
     subscribeToMotionPreference,
     prefersReducedMotion,
   )
+  const HeroRegion = embedded ? 'section' : 'main'
   const video = useRef<HTMLVideoElement>(null)
 
   useLayoutEffect(() => {
@@ -65,11 +68,11 @@ export function HeroScene({
       if (element.currentSrc) element.load()
       return
     }
-    return observeHeroPlayback(element, element.closest('main')!, !introRef)
+    return observeHeroPlayback(element, element.closest('.hero')!, !introRef)
   }, [introRef, reducedMotion])
 
   return (
-    <main
+    <HeroRegion
       ref={introRef}
       data-responsive-preview={responsive || undefined}
       data-video-fit={
@@ -132,6 +135,6 @@ export function HeroScene({
           </a>
         )}
       </div>
-    </main>
+    </HeroRegion>
   )
 }

@@ -43,7 +43,7 @@ export default function InsideObservatoryPreview({
   const orbitInteractive = useContext(OrbitInteractiveContext)
 
   return (
-    <div
+    <main
       className="inside-observatory-preview"
       data-extended-orbit-exit={(desktop && extendOrbitExit) || undefined}
       data-adaptive-orbit-exit={(!desktop && responsive) || undefined}
@@ -52,7 +52,11 @@ export default function InsideObservatoryPreview({
       <OrbitInteractiveContext.Provider
         value={orbitInteractive || !!photoMotion}
       >
-        <OrbitResponsivePreview sharpHandoff desktopSaturnOverlap />
+        <OrbitResponsivePreview
+          embeddedHero
+          sharpHandoff
+          desktopSaturnOverlap
+        />
       </OrbitInteractiveContext.Provider>
       {(desktop || responsive) && (
         <InsideObservatory
@@ -62,6 +66,6 @@ export default function InsideObservatoryPreview({
         />
       )}
       {desktop ? desktopAfter : narrowAfter?.(layout)}
-    </div>
+    </main>
   )
 }

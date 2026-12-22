@@ -366,11 +366,11 @@ export function OrbitGallery({
         data-orbit-paused={Boolean(selection) || undefined}
       >
         <div className="orbit-gallery-copy">
-          <h1 id="orbit-gallery-title">
+          <h2 id="orbit-gallery-title">
             Your night of
             <br />
             discovery
-          </h1>
+          </h2>
           <p>
             Look closer. Ask questions.
             <br />
@@ -399,7 +399,6 @@ export function OrbitGallery({
               type="button"
               className="orbit-gallery-photo"
               data-orbit-photo={src}
-              aria-label={alt}
               aria-pressed={selection?.button.dataset.orbitPhoto === src}
               style={style}
               onPointerDown={(event) => {
@@ -439,7 +438,7 @@ export function OrbitGallery({
               <img
                 src={deferPhotos ? undefined : src}
                 data-section-src={deferPhotos ? src : undefined}
-                alt=""
+                alt={alt}
               />
             </button>
           )

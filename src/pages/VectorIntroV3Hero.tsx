@@ -6,12 +6,14 @@ import {
 } from '../lib/useVectorIntroV3'
 
 export function VectorIntroV3Hero({
+  embedded = false,
   videoV2 = false,
   responsive = false,
   introSpeed = 1,
   continuous = false,
   introVariant,
 }: {
+  embedded?: boolean
   videoV2?: boolean
   responsive?: boolean
   introSpeed?: 1 | 2
@@ -20,7 +22,12 @@ export function VectorIntroV3Hero({
 }) {
   const vector = useVectorIntroV3(introSpeed, continuous, introVariant)
   return (
-    <HeroScene introRef={vector} videoV2={videoV2} responsive={responsive}>
+    <HeroScene
+      embedded={embedded}
+      introRef={vector}
+      videoV2={videoV2}
+      responsive={responsive}
+    >
       <IntroMarkVectorV3 />
     </HeroScene>
   )

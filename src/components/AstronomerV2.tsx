@@ -43,7 +43,7 @@ export function AstronomerV2({
                     src={optimized ? portraitWebp : portrait}
                     width="1086"
                     height="1448"
-                    alt="Theo Hale"
+                    alt="Portrait of Theo Hale, the astronomer"
                     loading="lazy"
                   />
                 </div>
