@@ -1,5 +1,6 @@
 import BookingPreview from './BookingPreview'
 import FooterPreview from './FooterPreview'
+import './Home.css'
 
 export default function Home() {
   return (
@@ -9,6 +10,7 @@ export default function Home() {
         orbitInteractive
         photoMotion="zoom"
         footerCinematic
+        finalPolish
       />
     </BookingPreview>
   )

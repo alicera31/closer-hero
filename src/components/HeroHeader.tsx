@@ -65,6 +65,12 @@ function focusNavigation(target: HTMLElement | null, fromPointer: boolean) {
 }
 
 function navigationStop(section: HTMLElement) {
+  if (
+    section.id === 'observatory' &&
+    getComputedStyle(section).position === 'sticky'
+  ) {
+    return section.closest('.perspective-hero-stage') ?? section
+  }
   return section.querySelector('[data-navigation-stop]') ?? section
 }
 

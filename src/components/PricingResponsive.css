@@ -190,3 +190,22 @@
   position: sticky;
   top: var(--pricing-hold-top);
 }
+
+[data-final-polish] .pricing-responsive[data-pricing-motion] {
+  padding-block-end: calc(80px + 10svh);
+}
+
+[data-final-polish]
+  .pricing-responsive[data-pricing-motion]
+  .pricing-responsive-second::after {
+  display: block;
+  block-size: 24svh;
+  content: '';
+}
+
+[data-final-polish]
+  .pricing-responsive[data-pricing-motion]
+  .pricing-card--pair {
+  position: sticky;
+  top: var(--pricing-second-hold-top);
+}

@@ -4,7 +4,18 @@
 
 .inside-observatory-preview[data-adaptive-orbit-exit]
   .orbit-responsive[data-orbit-responsive-active] {
-  block-size: calc(var(--orbit-responsive-height) + var(--orbit-exit-space));
+  block-size: calc(
+    var(--orbit-responsive-height) + var(--orbit-exit-space) +
+      var(--orbit-entry-space, 0px)
+  );
+}
+
+[data-final-polish] [data-adaptive-orbit-exit] .orbit-responsive {
+  --orbit-entry-space: max(
+    0px,
+    calc(var(--orbit-exit-space) + var(--orbit-responsive-gap-difference, 0px))
+  );
+  padding-block-start: var(--orbit-entry-space);
 }
 
 /* Figma Tablet 1473:397 (768 × 981) and Mobile 1473:419 (390 × 844). */

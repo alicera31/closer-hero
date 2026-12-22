@@ -22,6 +22,8 @@ export function PricingResponsive({ layout }: { layout: 'tablet' | 'mobile' }) {
     const first = firstRef.current!
     const second = secondRef.current!
     const card = first.querySelector('article')!
+    const secondCard = second.querySelector('article')!
+    const polished = section.closest('[data-final-polish]')
     const preference = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     let update: (() => void) | undefined
@@ -45,6 +47,13 @@ export function PricingResponsive({ layout }: { layout: 'tablet' | 'mobile' }) {
         '--pricing-hold-distance',
         `${Math.min(112, height * 0.12)}px`,
       )
+      if (polished) {
+        const remaining = height - secondCard.offsetHeight
+        section.style.setProperty(
+          '--pricing-second-hold-top',
+          `${Math.min(Math.max(76, remaining / 2), remaining - 16)}px`,
+        )
+      }
 
       const titleTop = title.offsetTop
       const firstTop = first.offsetTop
@@ -83,6 +92,7 @@ export function PricingResponsive({ layout }: { layout: 'tablet' | 'mobile' }) {
     const resize = new ResizeObserver(measure)
     resize.observe(viewport)
     resize.observe(card)
+    if (polished) resize.observe(secondCard)
     preference.addEventListener('change', measure)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {

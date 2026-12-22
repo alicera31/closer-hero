@@ -124,6 +124,8 @@ export function Pricing({ version }: { version: 'v1' | 'v2' }) {
   useLayoutEffect(() => {
     const section = sectionRef.current!
     const stage = stageRef.current!
+    const polished = version === 'v2' && section.closest('[data-final-polish]')
+    const group = stage.querySelector<HTMLElement>('.pricing-card--group')!
     const preference = matchMedia(staticPricing)
     let frame = 0
     let measure = () => {}
@@ -136,8 +138,7 @@ export function Pricing({ version }: { version: 'v1' | 'v2' }) {
       if (preference.matches) return
 
       const viewport = stage.clientHeight
-      const unit =
-        stage.querySelector<HTMLElement>('.pricing-card')!.offsetWidth / 712
+      const unit = group.offsetWidth / 712
       const inset = Math.max(100, 160 * unit)
       const firstOffset = Math.max(486 * unit, viewport * 0.59 - inset)
       const firstEnd = Math.min(viewport * 0.62, firstOffset * 2)
@@ -148,11 +149,16 @@ export function Pricing({ version }: { version: 'v1' | 'v2' }) {
             )
           : inset
       const groupStart = Math.max(firstEnd / 2, firstOffset + inset - cardInset)
-      const pairStart = firstEnd + viewport * 0.42
-      const pairEnd = pairStart + viewport * 0.72
-      const splitStart = pairEnd + viewport * 0.22
-      const splitEnd = splitStart + viewport * 0.95
-      const total = splitEnd + viewport * 0.75
+      const pairStart = firstEnd + viewport * (polished ? -0.19 : 0.42)
+      const pairEnd = pairStart + viewport * (polished ? 0.84 : 0.72)
+      // At the end of the first rise, one card height still separates their top edges.
+      const pairOffset = polished
+        ? group.getBoundingClientRect().height /
+          (1 - ease(progress(firstEnd, pairStart, pairEnd)))
+        : viewport - cardInset
+      const splitStart = pairEnd + viewport * (polished ? 0.16 : 0.22)
+      const splitEnd = splitStart + viewport * (polished ? 0.61 : 0.95)
+      const total = splitEnd + viewport * (polished ? 1.28 : 0.75)
 
       section.style.setProperty('--pricing-scroll-distance', `${total}px`)
       // Land just past the split so scroll rounding still shows the finished cards.
@@ -189,8 +195,16 @@ export function Pricing({ version }: { version: 'v1' | 'v2' }) {
         stage.style.setProperty('--pricing-group-offset', `${groupOffset}px`)
         stage.style.setProperty(
           '--pricing-pair-offset',
-          `${(viewport - cardInset) * (1 - pairRise)}px`,
+          `${pairOffset * (1 - pairRise)}px`,
         )
+        if (polished) {
+          stage.style.setProperty(
+            '--pricing-pair-opacity',
+            String(
+              ease(progress(distance, pairStart, pairStart + viewport * 0.14)),
+            ),
+          )
+        }
         stage.style.setProperty('--pricing-split', String(split))
         stage.toggleAttribute('data-pair-rising', distance >= pairStart)
       }

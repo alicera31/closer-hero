@@ -1,8 +1,14 @@
+.perspective-hero-stage {
+  display: contents;
+}
+
+.perspective-hero-stage > .hero,
 .perspective-preview > .hero {
   z-index: 1;
 }
 
-.perspective-preview > .hero::before {
+.perspective-preview > .hero::before,
+.perspective-hero-stage > .hero::before {
   content: '';
   flex: 0 0 4.5rem;
 }
@@ -145,7 +151,8 @@
 }
 
 @media (min-width: 64rem) {
-  .perspective-preview > .hero::before {
+  .perspective-preview > .hero::before,
+  .perspective-hero-stage > .hero::before {
     flex-basis: 7.5rem;
   }
 
@@ -159,8 +166,51 @@
 }
 
 @media (pointer: coarse) and (orientation: portrait) and (64rem <= width <= 69rem) {
-  .perspective-preview > .hero::before {
+  .perspective-preview > .hero::before,
+  .perspective-hero-stage > .hero::before {
     flex-basis: 4.5rem;
+  }
+}
+
+@media (width >= 68rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-final-polish] .perspective-hero-stage {
+    display: block;
+  }
+
+  [data-final-polish] .perspective-hero-stage::after {
+    display: block;
+    block-size: 35svh;
+    content: '';
+  }
+
+  [data-final-polish] .perspective-hero-stage > .hero {
+    position: sticky;
+    inset-block-start: 0;
+  }
+}
+
+@media (width < 68rem),
+  (width <= 86rem) and (pointer: coarse) and (hover: none) {
+  [data-final-polish] .perspective-digit {
+    inline-size: 0.61em;
+  }
+}
+
+@media (40rem <= width < 68rem) and (height >= 32rem),
+  (40rem <= width <= 86rem) and (height >= 32rem) and (pointer: coarse) and (hover: none) {
+  [data-final-polish] [data-perspective-version='v3'] .perspective-distance {
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  [data-final-polish] [data-perspective-version='v3'] .perspective-number {
+    font-size: min(18.36vw, 8.8125rem);
+  }
+}
+
+@media (64rem <= width <= 86rem) and (height >= 32rem) and (pointer: coarse) and (hover: none) {
+  [data-final-polish] [data-perspective-version='v3'] .perspective-number {
+    font-size: max(8.8125rem, 11.75vw);
   }
 }
 

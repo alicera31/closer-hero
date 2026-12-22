@@ -17,7 +17,7 @@ export default function AstronomerPreviewV2({
 }) {
   return (
     <div className="perspective-preview">
-      {hero}
+      <div className="perspective-hero-stage">{hero}</div>
       <Perspective />
       <AstronomerV2
         desktopParallax={desktopParallax}

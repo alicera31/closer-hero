@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { mobileLayout } from './mobileLayout'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -29,11 +30,13 @@ export function useAstronomerScrollV2(
   useLayoutEffect(() => {
     const root = ref.current!
     const media = gsap.matchMedia()
+    const polished = root.closest('[data-final-polish]')
 
     media.add(
       {
         animated: '(prefers-reduced-motion: no-preference)',
         desktop: '(min-width: 75rem)',
+        ...(polished && { keepQuoteOpaque: mobileLayout }),
         ...(saturnHandoff && {
           mobile: '(width < 42rem)',
           settleNames:
@@ -168,10 +171,12 @@ export function useAstronomerScrollV2(
             .to(frameLayers, { y: 0, duration: 0.5 }, 0.5)
         }
 
-        if (saturnHandoff && conditions.desktop) return
+        const delayPortrait = conditions.settleNames && polished
+        if (saturnHandoff && conditions.desktop && !delayPortrait) return
 
         const exit = timeline(starsStart, 'bottom bottom')
-        const layers = ['.theo-title', names, quote]
+        const layers = ['.theo-title', names]
+        if (!conditions.keepQuoteOpaque) layers.push(quote)
         if (showStars) {
           exit
             .fromTo(
@@ -201,15 +206,25 @@ export function useAstronomerScrollV2(
             )
         }
 
-        exit
+        const stageElement = section.querySelector(stage)!
+        const portraitVisible = (fraction: number) => () => {
+          const frame = portrait.getBoundingClientRect()
+          const bottom = frame.bottom - stageElement.getBoundingClientRect().top
+          return `${bottom}px ${Math.min(frame.height, window.innerHeight) * fraction}px`
+        }
+        const portraitExit = delayPortrait
+          ? timeline(portraitVisible(0.5), portraitVisible(0.12))
+          : exit
+        portraitExit
           .fromTo(portrait, { opacity: 1 }, { opacity: 0.8, duration: 0.45 }, 0)
           .to(portrait, { opacity: 0.5, duration: 0.55 }, 0.45)
-          .fromTo(
-            layers,
-            { opacity: 1 },
-            { opacity: 0.5, duration: 0.55 },
-            0.45,
-          )
+        if (saturnHandoff && conditions.desktop) return
+        exit.fromTo(
+          layers,
+          { opacity: 1 },
+          { opacity: 0.5, duration: 0.55 },
+          0.45,
+        )
       },
       root,
     )

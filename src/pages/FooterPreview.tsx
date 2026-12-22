@@ -8,14 +8,20 @@ export default function FooterPreview({
   orbitInteractive = false,
   photoMotion,
   footerCinematic = false,
+  finalPolish = false,
 }: {
   saturnCinematic?: 'desktop' | 'responsive'
   orbitInteractive?: boolean
   photoMotion?: PhotoMotion
   footerCinematic?: boolean
+  finalPolish?: boolean
 }) {
   return (
-    <div className="footer-v1-preview" data-saturn-cinematic={saturnCinematic}>
+    <div
+      className="footer-v1-preview"
+      data-saturn-cinematic={saturnCinematic}
+      data-final-polish={finalPolish || undefined}
+    >
       <OrbitInteractiveContext.Provider value={orbitInteractive}>
         <PricingResponsivePreview photoMotion={photoMotion} />
       </OrbitInteractiveContext.Provider>

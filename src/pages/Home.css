@@ -1,0 +1,96 @@
+/* Keep this media query aligned with lib/tabletLandscape.ts. */
+@media (orientation: landscape) and (48rem <= width <= 86rem) and (height >= 32rem) and (pointer: coarse) and (hover: none) {
+  [data-final-polish] .perspective-hero-stage {
+    display: block;
+    background: #000;
+  }
+
+  [data-final-polish] .perspective-hero-stage > .hero {
+    background: #000;
+  }
+
+  [data-final-polish] .perspective-stage {
+    margin-block-start: clamp(9rem, 25svh, 16rem);
+  }
+
+  [data-final-polish] .perspective-intro p {
+    color: #d6d6d6;
+    line-height: 1.45;
+  }
+
+  [data-final-polish] .orbit-integrated {
+    --orbit-landscape-clearance: clamp(4.5rem, 12svh, 8rem);
+    --orbit-landscape-tail: max(
+      var(--orbit-exit-space),
+      calc(var(--orbit-landscape-clearance) - var(--orbit-photo-gap-end, 0px))
+    );
+  }
+
+  [data-final-polish]
+    [data-adaptive-orbit-exit]
+    .orbit-integrated
+    .orbit-responsive {
+    --orbit-entry-space: max(
+      0px,
+      calc(var(--orbit-landscape-clearance) - var(--orbit-photo-gap-start, 0px))
+    );
+    padding-block-end: var(--orbit-landscape-tail);
+  }
+
+  [data-final-polish]
+    [data-adaptive-orbit-exit]
+    .orbit-integrated
+    .orbit-responsive[data-orbit-responsive-active] {
+    block-size: calc(
+      var(--orbit-responsive-height) + var(--orbit-entry-space) +
+        var(--orbit-landscape-tail)
+    );
+  }
+
+  [data-final-polish]
+    .orbit-integrated:has([data-orbit-responsive-active])
+    .orbit-navigation-stop {
+    inset-block-end: calc(100svh + var(--orbit-landscape-tail));
+  }
+}
+
+.saturn-gallery[data-saturn-native-sticky] {
+  min-block-size: calc(100lvh * var(--saturn-scene-count));
+}
+
+/* Browser chrome can resize the visible viewport while the scene is pinned. */
+.saturn-gallery[data-saturn-native-sticky] .saturn-stage {
+  --saturn-scene-height: 100lvh;
+  position: sticky;
+  inset-block-start: 0;
+}
+
+/* Keep this media query aligned with lib/mobileLayout.ts. */
+@media (width < 38rem),
+  (pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem) {
+  [data-final-polish] .orbit-responsive {
+    isolation: isolate;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  [data-final-polish] .orbit-responsive [data-orbit-photo] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-final-polish]
+    .orbit-responsive
+    [data-orbit-photo][aria-pressed='true']
+    img {
+    translate: none;
+  }
+
+  [data-final-polish] .saturn-gallery[data-saturn-native-sticky] .saturn-slide {
+    block-size: 100dvh;
+  }
+}
+
+.saturn-gallery[data-saturn-tablet-landscape][data-saturn-motion]
+  .saturn-handoff {
+  display: none;
+}

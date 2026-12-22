@@ -1,5 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { mobileLayout } from '../lib/mobileLayout'
 import {
   createOrbitPace,
   OrbitInteractiveContext,
@@ -20,16 +21,28 @@ export function OrbitMotionResponsive() {
     const viewportGuide = viewportRef.current!
     const stage = host.querySelector<HTMLElement>('.orbit-gallery')!
     const copy = stage.querySelector<HTMLElement>('.orbit-gallery-copy')!
+    const polishedOrbit = host.closest('[data-final-polish]')
+      ? host.closest<HTMLElement>('.orbit-integrated')
+      : null
     const photos = [
       ...stage.querySelectorAll<HTMLElement>('.orbit-gallery-photo'),
     ]
     const media = gsap.matchMedia()
 
     media.add(
-      '(prefers-reduced-motion: no-preference)',
-      () => {
+      {
+        animated: '(prefers-reduced-motion: no-preference)',
+        ...(polishedOrbit && { mobile: mobileLayout }),
+      },
+      ({ conditions }) => {
+        if (!conditions?.animated) return
         host.dataset.orbitResponsiveActive = ''
-        gsap.set(photos, { xPercent: -50, yPercent: -50, scale: 1 })
+        gsap.set(photos, {
+          xPercent: -50,
+          yPercent: -50,
+          scale: 1,
+          ...(conditions.mobile && { force3D: false }),
+        })
         const frames = photos.map((photo, index) => ({
           setX: gsap.quickSetter(photo, 'x', 'px'),
           setY: gsap.quickSetter(photo, 'y', 'px'),
@@ -114,18 +127,37 @@ export function OrbitMotionResponsive() {
             Math.max(...sizes.map(({ height }) => height)) / 2
           const openingCenter = radiusY + largestHalfHeight + viewport * 0.03
           const finalCenter = (copyCenter / height) * viewport
+          const lead = openingCenter - copyCenter
+          const sectionHeight = viewport + openingCenter - finalCenter
           host.style.setProperty(
             '--orbit-responsive-height',
-            `${viewport + openingCenter - finalCenter}px`,
+            `${sectionHeight}px`,
+          )
+          host.style.setProperty(
+            '--orbit-responsive-gap-difference',
+            `${sectionHeight - height - 2 * lead}px`,
           )
           stage.style.setProperty(
             '--orbit-responsive-center',
             `${copyCenter}px`,
           )
-          stage.style.setProperty(
-            '--orbit-responsive-lead',
-            `${openingCenter - copyCenter}px`,
-          )
+          stage.style.setProperty('--orbit-responsive-lead', `${lead}px`)
+          if (polishedOrbit) {
+            const selectionScale = Number(
+              getComputedStyle(stage).getPropertyValue(
+                '--orbit-selection-scale',
+              ),
+            )
+            const extent = radiusY + largestHalfHeight * scale * selectionScale
+            polishedOrbit.style.setProperty(
+              '--orbit-photo-gap-start',
+              `${openingCenter - extent}px`,
+            )
+            polishedOrbit.style.setProperty(
+              '--orbit-photo-gap-end',
+              `${sectionHeight - openingCenter - extent}px`,
+            )
+          }
           render()
         }
 
@@ -156,8 +188,11 @@ export function OrbitMotionResponsive() {
           gsap.ticker.remove(tick)
           delete host.dataset.orbitResponsiveActive
           host.style.removeProperty('--orbit-responsive-height')
+          host.style.removeProperty('--orbit-responsive-gap-difference')
           stage.style.removeProperty('--orbit-responsive-center')
           stage.style.removeProperty('--orbit-responsive-lead')
+          polishedOrbit?.style.removeProperty('--orbit-photo-gap-start')
+          polishedOrbit?.style.removeProperty('--orbit-photo-gap-end')
         }
       },
       host,

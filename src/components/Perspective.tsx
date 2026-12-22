@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import moon from '../assets/perspective/moon.webp'
+import { tabletLandscape } from '../lib/tabletLandscape'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -23,38 +24,45 @@ export function Perspective() {
     const motion = gsap.matchMedia()
 
     motion.add(
-      '(prefers-reduced-motion: no-preference)',
-      () => {
+      {
+        animated: '(prefers-reduced-motion: no-preference)',
+        ...(root.closest('[data-final-polish]') && {
+          landscapeTablet: tabletLandscape,
+        }),
+      },
+      ({ conditions }) => {
+        if (!conditions?.animated) return
         const select = gsap.utils.selector(root)
 
-        gsap.fromTo(
-          moonStage,
-          {
-            y: () =>
-              -Math.min(
-                moonStage.offsetTop - window.innerHeight * 0.04,
-                window.innerHeight * 0.75,
-              ),
-          },
-          {
-            y: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: root,
-              start: 'top bottom',
-              end: 'top top',
-              scrub: true,
-              invalidateOnRefresh: true,
+        if (!conditions.landscapeTablet)
+          gsap.fromTo(
+            moonStage,
+            {
+              y: () =>
+                -Math.min(
+                  moonStage.offsetTop - window.innerHeight * 0.04,
+                  window.innerHeight * 0.75,
+                ),
             },
-          },
-        )
+            {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: root,
+                start: 'top bottom',
+                end: 'top top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            },
+          )
 
         gsap
           .timeline({
             scrollTrigger: {
               trigger: root,
-              start: 'top 24%',
-              end: 'top top',
+              start: conditions.landscapeTablet ? 'top 68%' : 'top 24%',
+              end: conditions.landscapeTablet ? 'top 22%' : 'top top',
               scrub: true,
             },
           })

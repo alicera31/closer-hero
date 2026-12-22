@@ -238,7 +238,12 @@
 
 .pricing[data-motion] .pricing-card--pair {
   z-index: 1;
+  opacity: var(--pricing-pair-opacity, 1);
   translate: calc(-1 * var(--pricing-slide)) var(--pricing-pair-offset, 100dvh);
+}
+
+[data-final-polish] .pricing[data-motion] {
+  margin-block-end: 16svh;
 }
 
 .pricing[data-motion]

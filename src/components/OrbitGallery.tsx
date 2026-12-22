@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -11,6 +12,7 @@ import hands from '../assets/orbit/photo-03.png'
 import walkway from '../assets/orbit/photo-04.png'
 import skyChart from '../assets/orbit/photo-05.png'
 import telescope from '../assets/orbit/photo-06.png'
+import { mobileLayout } from '../lib/mobileLayout'
 import { OrbitInteractiveContext } from '../lib/orbitInteraction'
 import './OrbitGallery.css'
 
@@ -130,9 +132,131 @@ export function OrbitGallery({
     select(active.current?.button === button ? null : { button, source })
   }
 
+  useLayoutEffect(() => {
+    const gallery = stage.current!
+    if (
+      !selection ||
+      !gallery.closest('[data-final-polish]') ||
+      matchMedia(mobileLayout).matches
+    )
+      return
+
+    const { button } = selection
+    const copy = gallery.querySelector('.orbit-gallery-copy')!
+    const boundary = gallery.closest('.orbit-responsive, .orbit-v6') ?? gallery
+    const header = document.querySelector('.hero-header')
+    let frame = 0
+    const settlingUntil = performance.now() + 450
+
+    function position() {
+      frame = 0
+      const photo = button.getBoundingClientRect()
+      const area = boundary.getBoundingClientRect()
+      const viewport = window.visualViewport
+      const viewportWidth =
+        viewport?.width ?? document.documentElement.clientWidth
+      const viewportHeight = viewport?.height ?? window.innerHeight
+      const viewportLeft = viewport?.offsetLeft ?? 0
+      const viewportTop = viewport?.offsetTop ?? 0
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0
+      const scale = Number(
+        getComputedStyle(gallery).getPropertyValue('--orbit-selection-scale'),
+      )
+      const width = photo.width * scale
+      const height = photo.height * scale
+      const left = photo.left - (width - photo.width) / 2
+      const top = photo.top - (height - photo.height) / 2
+      const gutter = 8
+      const minX = Math.max(viewportLeft, area.left) + gutter
+      const maxX =
+        Math.min(viewportLeft + viewportWidth, area.right) - width - gutter
+      const text = Array.from(copy.children, (line) =>
+        line.getBoundingClientRect(),
+      )
+
+      // Keep the enlargement near its orbit position while clearing the copy and edges.
+      function nearest(minY: number, maxY: number) {
+        if (minY > maxY || minX > maxX) return
+        const xs = [Math.max(minX, Math.min(maxX, left))]
+        const ys = [Math.max(minY, Math.min(maxY, top))]
+        for (const line of text) {
+          xs.push(line.left - width - gutter, line.right + gutter)
+          ys.push(line.top - height - gutter, line.bottom + gutter)
+        }
+
+        let best: { x: number; y: number; distance: number } | undefined
+        for (const x of xs) {
+          for (const y of ys) {
+            if (x < minX || x > maxX || y < minY || y > maxY) continue
+            const overlap = text.some(
+              (line) =>
+                x < line.right &&
+                x + width > line.left &&
+                y < line.bottom &&
+                y + height > line.top,
+            )
+            if (overlap) continue
+            const distance = (x - left) ** 2 + (y - top) ** 2
+            if (!best || distance < best.distance) best = { x, y, distance }
+          }
+        }
+        return best
+      }
+
+      const minY = area.top + gutter
+      const maxY = area.bottom - height - gutter
+      const visibleTop = Math.max(headerBottom, viewportTop)
+      const visibleBottom = viewportTop + viewportHeight
+      const onScreen = photo.bottom > viewportTop && photo.top < visibleBottom
+      const clearHeader = Math.max(minY, visibleTop + gutter)
+      const point =
+        (onScreen &&
+          (nearest(
+            clearHeader,
+            Math.min(maxY, visibleBottom - height - gutter),
+          ) ||
+            nearest(clearHeader, maxY))) ||
+        nearest(minY, maxY)
+      const x = point?.x ?? Math.max(minX, Math.min(maxX, left))
+      const y = point?.y ?? top
+      button.style.setProperty(
+        '--orbit-selection-x',
+        `${((x - left) * button.offsetWidth) / photo.width}px`,
+      )
+      button.style.setProperty(
+        '--orbit-selection-y',
+        `${((y - top) * button.offsetHeight) / photo.height}px`,
+      )
+      if (performance.now() < settlingUntil) schedule()
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(position)
+    }
+
+    position()
+    const resize = new ResizeObserver(schedule)
+    resize.observe(gallery)
+    const viewport = window.visualViewport
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    viewport?.addEventListener('resize', schedule)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      viewport?.removeEventListener('resize', schedule)
+    }
+  }, [selection])
+
   useEffect(() => {
     if (!interactive) return
     const gallery = stage.current!
+    const mobile = gallery.closest('[data-final-polish]')
+      ? matchMedia(mobileLayout)
+      : null
     let pointer: { x: number; y: number } | undefined
 
     function photoButton(target: EventTarget | null) {
@@ -161,8 +285,11 @@ export function OrbitGallery({
 
     function releaseOnScroll() {
       if (active.current?.source !== 'hover' || !pointer) return
-      const { left, right, top, bottom } =
-        active.current.button.getBoundingClientRect()
+      const button = active.current.button
+      const target = gallery.closest('[data-final-polish]')
+        ? button.querySelector('img')!
+        : button
+      const { left, right, top, bottom } = target.getBoundingClientRect()
       if (
         pointer.x < left ||
         pointer.x > right ||
@@ -178,13 +305,27 @@ export function OrbitGallery({
         select(null)
     }
 
+    function releaseOnOutsideTouch(event: PointerEvent) {
+      if (
+        mobile?.matches &&
+        (event.pointerType === 'touch' || event.pointerType === 'pen')
+      ) {
+        releaseOnOutsideClick(event)
+      }
+    }
+
     document.addEventListener('pointermove', followMouse, { passive: true })
+    document.addEventListener('pointerdown', releaseOnOutsideTouch, {
+      capture: true,
+      passive: true,
+    })
     document.addEventListener('click', releaseOnOutsideClick)
     document.documentElement.addEventListener('pointerleave', clearHover)
     window.addEventListener('blur', clearHover)
     window.addEventListener('scroll', releaseOnScroll, { passive: true })
     return () => {
       document.removeEventListener('pointermove', followMouse)
+      document.removeEventListener('pointerdown', releaseOnOutsideTouch, true)
       document.removeEventListener('click', releaseOnOutsideClick)
       document.documentElement.removeEventListener('pointerleave', clearHover)
       window.removeEventListener('blur', clearHover)

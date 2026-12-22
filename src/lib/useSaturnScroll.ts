@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { mobileLayout } from './mobileLayout'
+import { tabletLandscape } from './tabletLandscape'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -44,6 +46,10 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
           cinematicShortLandscape:
             '(pointer: coarse) and (orientation: landscape) and (height < 32rem) and (width < 64rem)',
         }),
+        ...(section.closest('[data-final-polish]') && {
+          landscapeTablet: tabletLandscape,
+          polishedMobile: mobileLayout,
+        }),
       },
       ({ conditions }) => {
         if (!conditions?.animated) return
@@ -55,20 +61,34 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
         const firstCard = slides[0].querySelector('.saturn-card')!
         const steps = slides.length - 1
         const overlap = conditions.desktop && desktopOverlap
+        const landscapeTablet = conditions.landscapeTablet
+        const nativeSticky = landscapeTablet || conditions.polishedMobile
 
         section.dataset.saturnMotion = ''
+        if (landscapeTablet) section.dataset.saturnTabletLandscape = ''
+        if (nativeSticky) section.dataset.saturnNativeSticky = ''
 
         const entrance = gsap.timeline({
           defaults: { ease: 'sine.inOut' },
           scrollTrigger: {
             trigger: section,
-            start: conditions.desktop && !overlap ? 'top 125%' : 'top 90%',
+            start:
+              conditions.desktop && !overlap && !landscapeTablet
+                ? 'top 125%'
+                : 'top 90%',
             end: 'top top',
             scrub: true,
           },
         })
 
-        if (overlap) {
+        if (landscapeTablet) {
+          entrance.fromTo(
+            skies[0],
+            { opacity: 0 },
+            { opacity: 1, duration: 1 },
+            0,
+          )
+        } else if (overlap) {
           const astronomer =
             section.parentElement!.querySelector('.theo-stage')!
 
@@ -118,7 +138,7 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
             { opacity: 0, duration: 1 },
           )
         }
-        if (!conditions.desktop || overlap) {
+        if (!conditions.desktop || overlap || landscapeTablet) {
           entrance.fromTo(
             firstCard,
             { opacity: 0 },
@@ -138,6 +158,12 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
           if (conditions.mobile) {
             scrollScale = pitch / ((width + slides[0].offsetWidth) / 2)
           }
+          if (nativeSticky) {
+            section.style.setProperty(
+              '--saturn-scene-count',
+              String(1 + steps * scrollScale),
+            )
+          }
         }
         const fade = gsap.parseEase('sine.inOut')
         const crossfade = (progress: number) =>
@@ -154,7 +180,7 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
         const sequence = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            pin: stage,
+            pin: nativeSticky ? false : stage,
             start: 'top top',
             end: () => '+=' + stage.clientHeight * steps * scrollScale,
             scrub: true,
@@ -184,13 +210,15 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
           )
         })
 
-        const cinematicLayout = conditions.cinematicDesktop
-          ? 'desktop'
-          : cinematic === 'responsive'
-            ? conditions.mobile || conditions.cinematicShortLandscape
-              ? 'mobile'
-              : 'tablet'
-            : null
+        const cinematicLayout = landscapeTablet
+          ? 'tablet'
+          : conditions.cinematicDesktop
+            ? 'desktop'
+            : cinematic === 'responsive'
+              ? conditions.mobile || conditions.cinematicShortLandscape
+                ? 'mobile'
+                : 'tablet'
+              : null
         if (cinematicLayout) {
           section.dataset.saturnCinematicMotion = cinematicLayout
           const motion = cinematicMotion[cinematicLayout]
@@ -210,9 +238,21 @@ export function useSaturnScroll(refined: boolean, desktopOverlap = false) {
           })
         }
 
+        // The Hero and text above Discover can reflow after the scroll range is measured.
+        const upstream = section.previousElementSibling
+        const resize =
+          conditions.polishedMobile && upstream
+            ? new ResizeObserver(() => ScrollTrigger.refresh(true))
+            : null
+        if (upstream) resize?.observe(upstream)
+
         return () => {
+          resize?.disconnect()
           delete section.dataset.saturnMotion
           delete section.dataset.saturnCinematicMotion
+          delete section.dataset.saturnTabletLandscape
+          delete section.dataset.saturnNativeSticky
+          section.style.removeProperty('--saturn-scene-count')
         }
       },
       section,
